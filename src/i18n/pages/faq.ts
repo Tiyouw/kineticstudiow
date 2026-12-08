@@ -14,7 +14,7 @@ const faq = {
       {
         title: "Custom mascots",
         items: [
-          { q: "How much does a custom mascot cost?", a: "Custom mascots start from $55 to $110, depending on the detail. Send the brief and you get an exact quote, usually within the hour." },
+          { q: "How much does a custom mascot cost?", a: "It depends on the detail. Send the brief and you get a quote for your project, usually within the hour." },
           { q: "How long does it take?", a: "It depends on the project. You get an estimate once we've read your brief. Rush orders are possible for an extra fee." },
           { q: "How many revisions are included?", a: "Three rounds of revisions." },
           { q: "Which files will I get?", a: "PNG, JPG and PDF, plus the PSD or Procreate source file." },
@@ -54,7 +54,7 @@ const faq = {
       {
         title: "Maskot custom",
         items: [
-          { q: "Berapa harga maskot custom?", a: "Mulai Rp 300.000 sampai Rp 500.000, tergantung detailnya. Kirim brief-nya dan kamu dapat harga pastinya, biasanya dalam sejam." },
+          { q: "Berapa harga maskot custom?", a: "Tergantung detailnya. Kirim brief-nya dan kamu dapat penawaran untuk project-mu, biasanya dalam sejam." },
           { q: "Berapa lama pengerjaannya?", a: "Tergantung project. Perkiraannya kami kasih setelah baca brief-mu. Butuh cepat? Bisa rush order dengan biaya tambahan." },
           { q: "Dapat berapa kali revisi?", a: "Tiga kali revisi." },
           { q: "File apa saja yang aku dapat?", a: "PNG, JPG, dan PDF, plus file mentah PSD atau Procreate." },

@@ -8,12 +8,13 @@ function Mark({ m, hidden }: { m: ClientMark; hidden?: boolean }) {
 }
 
 export default function Clients({ marks, c, id = "clients" }: { marks: ClientMark[]; c: CommonDict; id?: string }) {
+  if (!marks.length) return null;
   return (
     <section id={id} className="band on-ink">
       <div className="band-ht" />
       <div id="clients-inner">
-        <div id="clients-head"><h2 className="label">{c.clients.title}</h2><span>{c.clients.note}</span></div>
-        <div id="clients-strip" aria-label={c.clients.aria}>
+        <div id="clients-head"><h2 className="label">{c.clients.title}</h2></div>
+        <div id="clients-strip" aria-label={c.clients.title}>
           <div id="clients-track">
             {marks.map((m) => <Mark key={m.name} m={m} />)}
             {marks.map((m) => <Mark key={m.name + "-dup"} m={m} hidden />)}
