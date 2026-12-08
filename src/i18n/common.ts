@@ -51,7 +51,7 @@ const common = {
       askWa: "Ask via WhatsApp",
       email: "Email",
     },
-    clients: { title: "Worked with", note: "Placeholder logos", aria: "Client logos, placeholders" },
+    clients: { title: "Worked with", aria: "Client logos" },
     services: [
       { key: "mascot", title: "Mascot design", desc: "A character with a name, a face and a pose your customers will remember." },
       { key: "brand", title: "Brand identity", desc: "Logo, colours and badges that work on a cup, a sign and a feed." },
@@ -117,7 +117,7 @@ const common = {
       askWa: "Tanya via WhatsApp",
       email: "Email",
     },
-    clients: { title: "Pernah bekerja dengan", note: "Logo placeholder", aria: "Logo klien, placeholder" },
+    clients: { title: "Pernah bekerja dengan", aria: "Logo klien" },
     services: [
       { key: "mascot", title: "Desain maskot", desc: "Karakter dengan nama, wajah, dan pose yang diingat pelangganmu." },
       { key: "brand", title: "Identitas brand", desc: "Logo, warna, dan badge yang jalan di gelas, papan nama, dan feed." },
