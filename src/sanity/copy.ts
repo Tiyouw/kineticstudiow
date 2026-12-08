@@ -99,16 +99,20 @@ const strip = (v: unknown): unknown =>
     ? Object.fromEntries(Object.entries(v).filter(([k]) => !k.startsWith("_")).map(([k, x]) => [k, strip(x)]))
     : v;
 
+/** The site shows no prices: a CMS text that names one (Rp 300.000, $55, IDR 50000) falls back to the code's text. */
+const PRICE = /(\bRp\.?\s?\d)|(\$\s?\d)|(\b(IDR|USD)\s?\d)|(\{price\})/i;
+const hasPrice = (v: unknown) => PRICE.test(JSON.stringify(v ?? ""));
+
 /** The code's text with every filled-in CMS field laid over it. */
 export function mergeCopy<T>(base: T, cms: unknown, locale: Locale): T {
   const c = cms as Record<string, unknown> | null | undefined;
   if (typeof base === "string") {
     const v = c?.[locale];
-    return (typeof v === "string" && v.trim() ? v : base) as T;
+    return (typeof v === "string" && v.trim() && !hasPrice(v) ? v : base) as T;
   }
   if (Array.isArray(base)) {
     const v = c?.[locale];
-    return (Array.isArray(v) && v.length ? strip(v) : base) as T;
+    return (Array.isArray(v) && v.length && !hasPrice(v) ? strip(v) : base) as T;
   }
   if (base && typeof base === "object") {
     const out: Record<string, unknown> = {};

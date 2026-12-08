@@ -28,22 +28,23 @@ const img = (name: string, title: string, required = false) =>
 export const product = defineType({
   name: "product", title: "Produk (maskot premade)", type: "document",
   fields: [
-    defineField({ name: "no", title: "Nomor", type: "string", description: "Tiga digit, misalnya 012. Urutan toko mengikuti nomor ini.", validation: (r) => r.required() }),
+    defineField({ name: "no", title: "Nomor", type: "string", description: "Tiga digit, misalnya 021. Nomor terbesar tampil paling depan di toko.", validation: (r) => r.required() }),
     defineField({ name: "name", title: "Nama", type: "string", description: "Ditulis kapital, misalnya BURGER BROS.", validation: (r) => r.required() }),
     defineField({ name: "slug", title: "Alamat halaman", type: "slug", options: { source: "name" }, description: "Klik Generate. Jadi bagian link: /shop/burger-bros", validation: (r) => r.required() }),
+    defineField({ name: "showOnSite", title: "Tampil di website", type: "boolean", initialValue: true, description: "Matikan untuk menyembunyikan produk ini dari toko tanpa menghapusnya." }),
     defineField({ name: "sold", title: "Sudah terjual", type: "boolean", initialValue: false }),
-    defineField({ name: "priceIdr", title: "Harga (Rp)", type: "number", validation: (r) => r.required().min(0) }),
-    defineField({ name: "wasIdr", title: "Harga coret (Rp)", type: "number", description: "Kosongkan kalau tidak ada diskon." }),
-    defineField({ name: "priceUsd", title: "Harga (USD)", type: "number", validation: (r) => r.min(0) }),
+    L("description", "Deskripsi", true),
     img("image", "Gambar utama", true),
     defineField({ name: "gallery", title: "Galeri", type: "array", of: [defineArrayMember({ type: "image", options: { hotspot: true } })], description: "Gambar tambahan di halaman produk." }),
     defineField({ name: "tone", title: "Warna latar kartu", type: "string", options: { list: TONES, layout: "radio", direction: "horizontal" }, initialValue: "" }),
-    defineField({ name: "isPlaceholder", title: "Masih placeholder", type: "boolean", initialValue: false, description: "Menampilkan label 'placeholder' di gambar." }),
+    defineField({ name: "isPlaceholder", title: "Masih placeholder", type: "boolean", initialValue: false, description: "Produk placeholder tidak tampil di website." }),
+    defineField({ name: "igUrl", title: "Post Instagram asal", type: "url", readOnly: true, description: "Diisi otomatis oleh skrip impor dari Instagram." }),
+    defineField({ name: "igCode", title: "Kode post Instagram", type: "string", readOnly: true, hidden: true }),
   ],
   orderings: [{ title: "Nomor", name: "no", by: [{ field: "no", direction: "asc" }] }],
   preview: {
-    select: { no: "no", name: "name", sold: "sold", media: "image", price: "priceIdr" },
-    prepare: ({ no, name, sold, media, price }) => ({ title: `#${no} ${name ?? ""}`, subtitle: `${sold ? "TERJUAL · " : ""}Rp ${(price ?? 0).toLocaleString("id-ID")}`, media }),
+    select: { no: "no", name: "name", sold: "sold", media: "image", ig: "igCode", show: "showOnSite" },
+    prepare: ({ no, name, sold, media, ig, show }) => ({ title: `#${no} ${name ?? ""}`, subtitle: [show === false ? "DISEMBUNYIKAN" : "", sold ? "TERJUAL" : "Tersedia", ig ? "dari Instagram" : ""].filter(Boolean).join(" · "), media }),
   },
 });
 
@@ -93,9 +94,15 @@ export const clientMark = defineType({
     defineField({ name: "variant", title: "Gaya tulisan", type: "number", options: { list: [1, 2, 3, 4, 5, 6] }, initialValue: 1, description: "Gaya 1 sampai 6, sesuai desain strip logo." }),
     img("logo", "Logo (opsional)"),
     defineField({ name: "order", title: "Urutan", type: "number", initialValue: 1 }),
+    defineField({ name: "unconfirmed", title: "Belum dikonfirmasi (diambil dari Instagram)", type: "boolean", initialValue: false, description: "Diisi otomatis dari post Instagram Kinetic. Cek namanya: kalau benar, matikan ini lalu Publish. Kalau bukan klien, hapus dokumennya." }),
+    defineField({ name: "sources", title: "Post Instagram sumber", type: "array", of: [{ type: "url" }], readOnly: true, hidden: ({ document }) => !document?.sources }),
+    defineField({ name: "sourceNote", title: "Dari mana namanya", type: "string", readOnly: true, hidden: ({ document }) => !document?.sourceNote }),
   ],
   orderings: [{ title: "Urutan", name: "order", by: [{ field: "order", direction: "asc" }] }],
-  preview: { select: { title: "name", media: "logo" } },
+  preview: {
+    select: { title: "name", media: "logo", u: "unconfirmed" },
+    prepare: ({ title, media, u }) => ({ title, media, subtitle: u ? "BELUM DIKONFIRMASI · dari Instagram" : undefined }),
+  },
 });
 
 /** Simple rich text for Journal posts: paragraphs, bold/italic and links. */

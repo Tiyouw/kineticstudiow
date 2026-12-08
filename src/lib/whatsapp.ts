@@ -7,7 +7,6 @@ export type WaKind = "general" | "order" | "ask" | "project" | "custom";
 export interface WaData {
   no?: string;
   name?: string;
-  price?: string;
   project?: string;
   // custom order brief
   brand?: string;
@@ -26,8 +25,8 @@ const T: Record<WaKind, Record<Locale, string>> = {
     id: "Halo Kinetic Studiow, saya mau bikin maskot untuk brand saya.\n\nNama brand:\nJualan apa:\nAkan dipakai di (logo, merch, signage):\nDeadline:\n\nDikirim dari website Kinetic",
   },
   order: {
-    en: "Hi Kinetic Studiow, I'd like to buy premade mascot #{no} {name} ({price}). Is it still available?\n\nMy name:\nBrand name:\n\nSent from the Kinetic website",
-    id: "Halo Kinetic Studiow, saya mau beli maskot premade #{no} {name} ({price}). Masih tersedia?\n\nNama saya:\nNama brand:\n\nDikirim dari website Kinetic",
+    en: "Hi Kinetic Studiow, I'm interested in premade mascot #{no} {name}. Is it still available?\n\nMy name:\nBrand name:\n\nSent from the Kinetic website",
+    id: "Halo Kinetic Studiow, saya tertarik dengan maskot premade #{no} {name}. Masih tersedia?\n\nNama saya:\nNama brand:\n\nDikirim dari website Kinetic",
   },
   ask: {
     en: "Hi Kinetic Studiow, I have a question about premade mascot #{no} {name}:\n",
@@ -65,7 +64,7 @@ export function waHref(kind: WaKind, locale: Locale, data?: WaData, cfg: WaConfi
 
 const SUBJECT: Record<WaKind, Record<Locale, string>> = {
   general: { en: "Mascot enquiry", id: "Tanya maskot" },
-  order: { en: "Order: premade mascot #{no} {name}", id: "Order: maskot premade #{no} {name}" },
+  order: { en: "Premade mascot #{no} {name}", id: "Maskot premade #{no} {name}" },
   ask: { en: "Question: premade mascot #{no} {name}", id: "Tanya: maskot premade #{no} {name}" },
   project: { en: "Something like \"{project}\"", id: "Mirip project \"{project}\"" },
   custom: { en: "Custom design brief", id: "Brief desain custom" },
