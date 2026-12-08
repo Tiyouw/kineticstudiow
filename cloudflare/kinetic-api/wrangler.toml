@@ -17,3 +17,21 @@ bucket_name = "kinetic-media"
 [[r2_buckets]]
 binding = "BACKUPS"
 bucket_name = "kinetic-backups"
+
+# QA copy for automated tests (npx wrangler deploy --env qa): its own database, the same image bucket.
+[env.qa]
+name = "kinetic-api-qa"
+workers_dev = true
+
+[[env.qa.d1_databases]]
+binding = "DB"
+database_name = "kinetic-db-qa"
+database_id = "ee785842-3247-42fa-9393-88a33fe46b03"
+
+[[env.qa.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "kinetic-media"
+
+[[env.qa.r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "kinetic-backups"

@@ -144,7 +144,7 @@ export function ItemEditor({ edit, onClose }: { edit: NonNullable<Edit>; onClose
     const slug = d.slug?.current || slugify(name) + (taken ? `-${(product ? d.no : d.id) ?? ""}` : "");
     setBusy(true);
     try {
-      await save([{ ...d, ...(product ? { name: d.name.trim() } : {}), slug: { _type: "slug", current: slug } }]);
+      await save([{ ...d, ...(product ? { name: d.name.trim().toUpperCase() } : {}), slug: { _type: "slug", current: slug } }]);
       toast("Tersimpan sebagai draft. Tekan Terbitkan untuk menayangkan.");
       onClose();
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }

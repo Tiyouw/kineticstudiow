@@ -1,4 +1,5 @@
-"""Client for the kinetic-api Worker (D1 + R2). Reads KINETIC_API_URL / KINETIC_API_KEY from env or .env.local."""
+"""Client for the kinetic-api Worker (D1 + R2). Reads KINETIC_API_URL / KINETIC_API_KEY from env or .env.local
+(KINETIC_ENV_FILE=.env.qa.local for the QA database)."""
 import json, os, re, time, urllib.request, urllib.error
 from pathlib import Path
 
@@ -7,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def _env(k):
     if os.environ.get(k):
         return os.environ[k]
-    f = ROOT / ".env.local"
+    f = ROOT / os.environ.get("KINETIC_ENV_FILE", ".env.local")   # e.g. .env.qa.local for the QA database
     m = re.search(rf'^{k}="?([^"\n]*)"?', f.read_text(encoding="utf-8"), re.M) if f.exists() else None
     if not m:
         raise SystemExit(f"{k} is not set (env or .env.local)")

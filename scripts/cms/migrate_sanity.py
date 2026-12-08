@@ -58,6 +58,14 @@ def convert(v):
         return img
     return {k: convert(x) for k, x in v.items()}
 
+def sizes_for(w):
+    out = []
+    for n in SIZES:
+        if n > w and out:
+            break
+        out.append(min(n, w))
+    return out
+
 def webp_sizes(raw, w):
     from PIL import Image
     im = Image.open(io.BytesIO(raw))
@@ -93,6 +101,12 @@ def migrate_images(docs):
             if f"img/{h}/j1440.jpg" not in keys:      # images moved before the JPEG copy existed
                 kapi.put(f"img/{h}/j1440.jpg", share_jpg(kapi.get(f"img/{h}/orig.{ext}")), "image/jpeg")
                 print(f"  jpg added: {h[:10]}")
+            continue
+        if f"img/{h}/orig.{ext}" in keys and f"img/{h}/j1440.jpg" in keys and any(k.startswith(f"img/{h}/w") for k in keys):
+            # already in R2 (another database shares the bucket): only record it
+            kapi.q("insert or replace into images (id, ext, mime, w, h, bytes, sizes, source, created_at) values (?,?,?,?,?,?,?,?,?)",
+                   (h, ext, a.get("mimeType") or f"image/{ext}", w, hh, a.get("size") or 0, json.dumps(sorted(n for n in sizes_for(w))), a["_id"], a.get("_createdAt") or NOW))
+            done += 1
             continue
         raw = urllib.request.urlopen(urllib.request.Request(a["url"], headers={"user-agent": "kinetic-cms/1"}), timeout=120).read()
         kapi.put(f"img/{h}/orig.{ext}", raw, a.get("mimeType") or f"image/{ext}")
