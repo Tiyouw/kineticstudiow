@@ -2,18 +2,18 @@ import type { Locale } from "@/lib/i18n";
 
 const shop = {
   en: {
-    metaTitle: "Shop: premade mascots",
-    metaDesc: "Premade retro cartoon mascots by Kinetic Studiow. Each one is sold only once, so your brand gets a character no one else has.",
+    metaTitle: "Shop: premade mascots for sale",
+    metaDesc: "Premade retro cartoon mascots for sale. Each one is sold only once, so your brand gets a character no one else has.",
     pageName: "Shop",
     place: "Jember, East Java",
     eyebrow: "Box office",
     title: ["Premade", "mascots"],
     lede: "Each mascot is sold once: when it finds its brand, it leaves the shop.",
-    howEyebrow: "How it works",
-    flow: [
+    howEyebrow: "How buying works",
+    steps: [
       { title: "Pick a mascot", desc: "Browse the tickets below and choose the character that fits your brand." },
-      { title: "Ask on WhatsApp or email", desc: "Open a mascot and tap Ask via WhatsApp or Email. The message is written for you." },
-      { title: "Get the files and the rights", desc: "Once the deal is agreed in the chat, you receive the files and the rights. The mascot leaves the shop." },
+      { title: "Chat on WhatsApp", desc: "Tap Order and send the message. We confirm it is still free." },
+      { title: "Get the files and the rights", desc: "Pay, then receive the files and the rights. The mascot leaves the shop." },
     ],
     shelfTitle: "On the shelf",
     filterAria: "Filter mascots",
@@ -38,10 +38,10 @@ const shop = {
     title: ["Maskot", "premade"],
     lede: "Tiap maskot cuma dijual sekali: begitu ketemu brand-nya, dia keluar dari toko.",
     howEyebrow: "Cara belinya",
-    flow: [
+    steps: [
       { title: "Pilih maskot", desc: "Lihat-lihat tiket di bawah, lalu pilih karakter yang paling cocok sama brand kamu." },
-      { title: "Tanya lewat WhatsApp atau email", desc: "Buka maskotnya, lalu tap Tanya via WhatsApp atau Email. Pesannya sudah disiapkan." },
-      { title: "Terima file dan haknya", desc: "Setelah sepakat di chat, kamu terima file beserta hak pakainya. Maskotnya keluar dari toko." },
+      { title: "Chat via WhatsApp", desc: "Tap Pesan lalu kirim pesannya. Kami cek dulu maskotnya masih tersedia." },
+      { title: "Terima file dan haknya", desc: "Bayar, lalu kamu terima file beserta hak pakainya. Maskotnya keluar dari toko." },
     ],
     shelfTitle: "Di etalase",
     filterAria: "Saring maskot",

@@ -1,6 +1,6 @@
 /**
  * Promo posts for new premade mascots: when a mascot is published, a "Post Threads saja" draft is made for it
- * (photo, name, shop link; no price), marked Siap in the Agenda so Fatwa only has to schedule or queue it.
+ * (photo, name, price, shop link), marked Siap in the Agenda so Fatwa only has to schedule or queue it.
  * When the mascot sells, its unsent promo draft is removed (a scheduled one is skipped by publishPending).
  */
 import { createClient } from "next-sanity";
@@ -14,12 +14,15 @@ const SINCE = "2026-11-08T00:00:00Z";
 /** Private list of mascots that already got a promo, so deleting a promo doesn't bring it back. */
 const DONE = "secrets.promoDone";
 
-type P = { _id: string; no?: string; name?: string; slug?: string; image?: string; sold?: boolean };
+type P = { _id: string; no?: string; name?: string; slug?: string; priceUsd?: number; priceIdr?: number; image?: string; sold?: boolean };
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export function promoCaption(p: P) {
+  const price = p.priceUsd ? usd(p.priceUsd) : p.priceIdr ? `Rp${p.priceIdr.toLocaleString("id-ID")}` : "";
   return [
     `New premade mascot: #${p.no ?? ""} ${p.name ?? ""}`.trim(),
-    "One of a kind, sold to one brand only. Ask about it on WhatsApp or by email.",
+    `One of a kind, sold to one brand only.${price ? ` ${price}.` : ""}`,
     "Make it yours, name and colours adjusted for your brand.",
   ].join("\n");
 }
@@ -27,8 +30,8 @@ export function promoCaption(p: P) {
 export async function syncPromos() {
   if (!process.env.SANITY_API_WRITE_TOKEN) return { skipped: "no token" };
   const fresh = await db.fetch<P[]>(
-    `*[_type == "product" && !(_id in path("drafts.**")) && _createdAt > $since && sold != true && showOnSite != false && defined(slug.current)
-      && !(_id in coalesce(*[_id == $done][0].ids, []))]{ _id, no, name, "slug": slug.current, "image": image.asset._ref }`,
+    `*[_type == "product" && !(_id in path("drafts.**")) && _createdAt > $since && sold != true && defined(slug.current)
+      && !(_id in coalesce(*[_id == $done][0].ids, []))]{ _id, no, name, "slug": slug.current, priceUsd, priceIdr, "image": image.asset._ref }`,
     { since: SINCE, done: DONE },
   );
   // Fatwa's choice: promos go to the Kinetic account only (the account is ticked in advance, nothing is sent until it's scheduled)

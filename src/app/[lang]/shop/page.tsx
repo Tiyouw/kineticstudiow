@@ -52,7 +52,7 @@ export default async function ShopPage({ params }: Props) {
             <h2 className="sr-only">{s.howEyebrow}</h2>
             <p className="eyebrow" aria-hidden="true">{s.howEyebrow}</p>
             <ol>
-              {s.flow.map((st, i) => (
+              {s.steps.map((st, i) => (
                 <li key={st.title}><span className="how-no" aria-hidden="true">{i + 1}</span><div><h3>{st.title}</h3><p>{st.desc}</p></div></li>
               ))}
             </ol>

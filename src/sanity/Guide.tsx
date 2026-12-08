@@ -11,9 +11,8 @@ const SECTIONS: { title: string; steps: string[] }[] = [
       "Buka Produk (maskot premade), lalu klik tombol + (Create) di kanan atas.",
       "Isi Nomor (tiga digit, misalnya 020) dan Nama (huruf kapital, misalnya KOPI KAKEK).",
       "Di Alamat halaman, klik Generate supaya link-nya dibuat otomatis.",
-      "Isi Deskripsi (Indonesia dan English). Jangan tulis harga: website ini etalase, pembeli bertanya lewat WhatsApp atau email.",
+      "Isi Harga (Rp), Harga (USD), dan Harga coret kalau sedang diskon.",
       "Upload Gambar utama, lalu tambahkan Galeri kalau ada.",
-      "Tampil di website: biarkan menyala. Matikan kalau produk ini mau disembunyikan dari toko tanpa dihapus.",
       "Klik Publish di kanan bawah.",
     ],
   },
@@ -35,7 +34,6 @@ const SECTIONS: { title: string; steps: string[] }[] = [
     steps: [
       "Testimoni: isi Kutipan dan Nama dan keterangan, lalu matikan Masih placeholder.",
       "Logo klien: kalau kamu upload Logo, gambar logo asli menggantikan tulisan nama di strip klien.",
-      "Logo klien yang bertanda BELUM DIKONFIRMASI diambil dari post Instagram Kinetic (link post-nya ada di dokumen). Kalau benar klien: matikan tanda itu lalu Publish. Kalau bukan: hapus. Yang belum di-Publish tidak tampil di website.",
     ],
   },
   {
@@ -54,7 +52,7 @@ const SECTIONS: { title: string; steps: string[] }[] = [
       "Menu Agenda (paling atas, di HP lewat ☰) punya tiga tampilan: Daftar (14 hari ke depan, cocok di HP), Kalender, dan Kanban (Ide → Draf → Siap → Terjadwal → Terbit).",
       "Di Agenda, tombol Tambah mencatat ide atau tulisan baru tanpa membuka form. Tombol ⋯ di tiap kartu: pindah tahap, Jadwalkan, Antrikan ke slot kosong, atau Terbitkan sekarang. Di komputer, kartu juga bisa digeser.",
       "Post Threads saja: di Jenis pilih Post Threads saja (atau di Agenda → Tambah). Isinya caption, foto, dan link opsional, tanpa halaman di situs. Bisa dijadwalkan seperti tulisan biasa.",
-      "Promo otomatis: setiap maskot premade baru di-Publish, Agenda menyiapkan post promo di kolom Siap (foto, nama, link toko). Akun Threads Kinetic sudah tercentang. Cek caption-nya, lalu Antrikan atau Jadwalkan. Kalau maskotnya keburu terjual, promo yang belum terkirim dibatalkan otomatis.",
+      "Promo otomatis: setiap maskot premade baru di-Publish, Agenda menyiapkan post promo di kolom Siap (foto, nama, harga, link toko). Akun Threads Kinetic sudah tercentang. Cek caption-nya, lalu Antrikan atau Jadwalkan. Kalau maskotnya keburu terjual, promo yang belum terkirim dibatalkan otomatis.",
       "Atur slot (ikon jam di Agenda): jadwal rutin, misalnya Selasa dan Jumat 09.00. Slot kosong tampil putus-putus, dan Antrikan otomatis mengisi slot kosong berikutnya.",
       "Typo setelah terkirim ke Threads? Post Threads tidak bisa diedit: perbaiki tulisannya, Publish, lalu klik Kirim ulang di Status Threads. Post lama dihapus dan diganti yang baru.",
     ],
@@ -64,7 +62,7 @@ const SECTIONS: { title: string; steps: string[] }[] = [
     steps: [
       "Buka Teks halaman, lalu pilih halamannya (Beranda, Toko, Tentang, dan lainnya).",
       "Tiap teks punya kolom Indonesia dan English. Kolom yang dikosongkan memakai teks bawaan.",
-      "Kata di dalam {kurung kurawal}, seperti {name} atau {no}, jangan diubah atau dihapus: itu diisi otomatis.",
+      "Kata di dalam {kurung kurawal}, seperti {name} atau {price}, jangan diubah atau dihapus: itu diisi otomatis.",
     ],
   },
   {

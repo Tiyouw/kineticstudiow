@@ -38,7 +38,7 @@ async function main() {
   for (const p of products) {
     tx.createIfNotExists({
       _id: `product-${p.slug}`, _type: "product", no: p.no, name: p.name, slug: { _type: "slug", current: p.slug },
-      sold: p.sold, description: p.description,
+      sold: p.sold, priceIdr: p.priceIdr, priceUsd: p.priceUsd, ...(p.wasIdr ? { wasIdr: p.wasIdr } : {}),
       image: await image(p.image), gallery: await gallery(p.gallery), tone: p.tone, isPlaceholder: p.isPlaceholder,
     });
   }

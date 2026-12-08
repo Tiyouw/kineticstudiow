@@ -58,9 +58,9 @@ const custom = {
       { key: "merch", label: "Merch" },
     ] as Option[],
     budgets: [
-      { key: "b1", label: "Small, keep it simple" },
-      { key: "b2", label: "Medium" },
-      { key: "b3", label: "Flexible, for a fuller set" },
+      { key: "b1", label: "Under $55" },
+      { key: "b2", label: "$55 to $110" },
+      { key: "b3", label: "Above $110" },
       { key: "unsure", label: "Not sure yet" },
     ] as Option[],
     preview: {
@@ -77,7 +77,7 @@ const custom = {
     faqTitle: "Questions",
     faqPh: "",
     faq: [
-      { q: "How much does a custom mascot cost?", a: "It depends on the detail. Send your brief and you get a quote for your project." },
+      { q: "How much does a custom mascot cost?", a: "Custom mascots start from $55 to $110, depending on the detail. Send your brief and you get an exact quote." },
       { q: "How long does it take?", a: "It depends on the project. You get an estimate after we read your brief. Need it fast? Rush orders are possible for an extra fee." },
       { q: "How many revisions are included?", a: "Three rounds of revisions." },
       { q: "Which files will I get?", a: "PNG, JPG and PDF, plus the PSD or Procreate source file." },
@@ -141,9 +141,9 @@ const custom = {
       { key: "merch", label: "Merch" },
     ] as Option[],
     budgets: [
-      { key: "b1", label: "Kecil, yang simpel saja" },
-      { key: "b2", label: "Menengah" },
-      { key: "b3", label: "Fleksibel, untuk set yang lebih lengkap" },
+      { key: "b1", label: "Di bawah Rp 300.000" },
+      { key: "b2", label: "Rp 300.000 sampai 500.000" },
+      { key: "b3", label: "Di atas Rp 500.000" },
       { key: "unsure", label: "Belum tahu" },
     ] as Option[],
     preview: {
@@ -160,7 +160,7 @@ const custom = {
     faqTitle: "Pertanyaan",
     faqPh: "",
     faq: [
-      { q: "Berapa harga maskot custom?", a: "Tergantung detailnya. Kirim brief-mu, nanti dapat penawaran untuk project-mu." },
+      { q: "Berapa harga maskot custom?", a: "Mulai Rp 300.000 sampai Rp 500.000, tergantung detailnya. Kirim brief-mu, nanti dapat harga pastinya." },
       { q: "Berapa lama pengerjaannya?", a: "Tergantung project. Perkiraannya kami kasih setelah baca brief-mu. Butuh cepat? Bisa rush order dengan biaya tambahan." },
       { q: "Dapat berapa kali revisi?", a: "Tiga kali revisi." },
       { q: "File apa saja yang aku dapat?", a: "PNG, JPG, dan PDF, plus file mentah PSD atau Procreate." },

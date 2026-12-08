@@ -47,9 +47,6 @@ const common = {
       seat: "Seat",
       placeholder: "product image placeholder",
       seeDetails: "see details",
-      details: "See details",
-      askWa: "Ask via WhatsApp",
-      email: "Email",
     },
     clients: { title: "Worked with", note: "Placeholder logos", aria: "Client logos, placeholders" },
     services: [
@@ -113,9 +110,6 @@ const common = {
       seat: "Seat",
       placeholder: "placeholder gambar produk",
       seeDetails: "lihat detail",
-      details: "Lihat detail",
-      askWa: "Tanya via WhatsApp",
-      email: "Email",
     },
     clients: { title: "Pernah bekerja dengan", note: "Logo placeholder", aria: "Logo klien, placeholder" },
     services: [

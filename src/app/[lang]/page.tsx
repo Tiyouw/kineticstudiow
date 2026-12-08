@@ -43,8 +43,7 @@ export default async function HomePage({ params }: Props) {
   const c = (await getCopy("common", locale));
   const h = (await getCopy("home", locale));
   const [projects, products, marks, quotes] = await Promise.all([getProjects(), getProducts(), getClientMarks(), getTestimonials()]);
-  // up to four mascots, available ones first
-  const shopPicks = [...products.filter((p) => !p.sold), ...products.filter((p) => p.sold)].slice(0, 4);
+  const shopPicks = ["012", "013", "014", "015"].map((no) => products.find((p) => p.no === no)!).filter(Boolean);
   const workHref = href(locale, "work");
 
   const ld = {
@@ -59,10 +58,11 @@ export default async function HomePage({ params }: Props) {
       ? "Studio ilustrasi di Jember: desain maskot kartun retro, identitas brand, lettering, dan grafis merch. Order lewat WhatsApp."
       : "Illustration studio in Jember, Indonesia: retro cartoon mascots, brand identity, lettering and merch graphics. Order on WhatsApp.",
     email: SOCIAL.email,
+    telephone: "+6285156487036",
     address: { "@type": "PostalAddress", addressLocality: "Jember", addressRegion: "Jawa Timur", addressCountry: "ID" },
     areaServed: "Worldwide",
     knowsAbout: ["Mascot design", "Brand identity", "Custom lettering", "Merch graphics", "Vintage illustration"],
-    sameAs: [SOCIAL.instagram, SOCIAL.tiktok, SOCIAL.threads, SOCIAL.pinterest, SOCIAL.behance],
+    sameAs: [SOCIAL.instagram, SOCIAL.tiktok, SOCIAL.threads, SOCIAL.pinterest, SOCIAL.behance, w.href("general", locale)],
   };
 
   return (
@@ -115,7 +115,7 @@ export default async function HomePage({ params }: Props) {
           </div>
         </section>
 
-        {shopPicks.length ? <section id="shop" className="sec">
+        <section id="shop" className="sec">
           <div className="wrap">
             <div className="sec-head">
               <div><p className="eyebrow">{h.shopEyebrow}</p><h2 className="disp h2 rough">{h.shopTitle}</h2><p className="lede">{h.shopLede}</p></div>
@@ -128,23 +128,23 @@ export default async function HomePage({ params }: Props) {
             <div className="tk-grid">{shopPicks.map((p) => <Ticket key={p.no} p={p} locale={locale} c={c} stampDelay="3.6s" />)}</div>
             <Link id="shop-more" className="link only-m" href={href(locale, "shop")}>{h.seeShop} <ArrowIcon /></Link>
           </div>
-        </section> : null}
+        </section>
 
         <Process c={c} eyebrow={h.processEyebrow} title={h.processTitle} delay="3.9s" />
 
-        {quotes.length ? <section id="testimonials" className="sec">
+        <section id="testimonials" className="sec">
           <div className="wrap">
             <div className="sec-head"><div><p className="eyebrow">{h.quotesEyebrow}</p><h2 className="disp h2 rough">{h.quotesTitle}</h2></div></div>
             <div className="quotes">
               {quotes.map((q, i) => (
                 <blockquote key={i} className="quote" id={`quote-${i + 1}`}>
                   <p>{q.quote[locale]}</p>
-                  <footer><strong>{q.who[locale]}</strong></footer>
+                  <footer><strong>{q.who[locale]}</strong>{q.isPlaceholder ? <span className="tag">{h.quotePh}</span> : null}</footer>
                 </blockquote>
               ))}
             </div>
           </div>
-        </section> : null}
+        </section>
 
         <CtaBand locale={locale} c={c} />
       </main>

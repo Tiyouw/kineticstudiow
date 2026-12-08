@@ -17,18 +17,18 @@ export * from "./types";
 const IMG = (f: string) => `"${f}": select(defined(${f}.asset) => ${f}.asset->url + "?auto=format&fit=max&w=1400", null)`;
 const GALLERY = `"gallery": coalesce(gallery[defined(asset)].asset->url + "?auto=format&fit=max&w=1400", [])`;
 
-// No price field is ever read: the catalogue is a showcase, enquiries go to WhatsApp or email.
-const PRODUCT = groq`{ no, "slug": slug.current, name, "description": { "en": coalesce(description.en, ""), "id": coalesce(description.id, "") }, "sold": coalesce(sold, false), ${IMG("image")}, ${GALLERY}, "tone": coalesce(tone, ""), "isPlaceholder": coalesce(isPlaceholder, false) }`;
+const PRODUCT = groq`{ no, "slug": slug.current, name, priceIdr, "priceUsd": coalesce(priceUsd, 0), wasIdr, "sold": coalesce(sold, false), ${IMG("image")}, ${GALLERY}, "tone": coalesce(tone, ""), "isPlaceholder": coalesce(isPlaceholder, false) }`;
 
 type Raw<T> = Omit<T, "gallery"> & { gallery: string[] };
 const fixProduct = (p: Raw<Product>): Product => ({
   ...p,
+  wasIdr: p.wasIdr ?? undefined,
   image: p.image ?? "/assets/badge-full.png",
   gallery: p.gallery.length ? p.gallery : [p.image ?? "/assets/badge-full.png"],
 });
 
 export const getProducts = cache(async (): Promise<Product[]> => {
-  const rows = await sanityFetch<Raw<Product>[]>(groq`*[_type == "product" && defined(slug.current) && isPlaceholder != true && showOnSite != false] | order(no desc) ${PRODUCT}`);
+  const rows = await sanityFetch<Raw<Product>[]>(groq`*[_type == "product" && defined(slug.current)] | order(no asc) ${PRODUCT}`);
   return rows.map(fixProduct);
 });
 
@@ -38,7 +38,7 @@ export async function getProduct(slug: string): Promise<Product | null> {
 
 export const getProjects = cache(async (): Promise<Project[]> => {
   const rows = await sanityFetch<Raw<Project>[]>(
-    groq`*[_type == "project" && real != false] | order(id asc) { id, "slug": slug.current, title, category, year, client, services, description, ${IMG("image")}, ${GALLERY}, "tone": coalesce(tone, ""), "real": coalesce(real, true) }`,
+    groq`*[_type == "project"] | order(id asc) { id, "slug": slug.current, title, category, year, client, services, description, ${IMG("image")}, ${GALLERY}, "tone": coalesce(tone, ""), "real": coalesce(real, true) }`,
   );
   const l = (v: unknown) => ({ id: "", en: "", ...(v as object) });
   const taken = new Set<string>();
@@ -92,21 +92,15 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 type L10nLike = { en: string; id: string };
 
-/** The six marks scripts/seed-sanity.ts once put in the CMS (Burger Bros, Kopi Tua, Rusty Garage, slice haven,
- *  Fixie Jember, Toko Lama): made-up names, shown on the old site under "Placeholder logos". Any mark added in
- *  /studio, with or without a logo, shows; the strip appears again as soon as there is one. */
-const SEED_MARKS = ["clientMark-1", "clientMark-2", "clientMark-3", "clientMark-4", "clientMark-5", "clientMark-6"];
-
 export const getClientMarks = cache(async (): Promise<ClientMark[]> => {
   const rows = await sanityFetch<(ClientMark & { logo: string | null })[]>(
-    groq`*[_type == "clientMark" && !(_id in $seed)] | order(order asc) { name, "variant": coalesce(variant, 1), "logo": logo.asset->url }`,
-    { seed: SEED_MARKS },
+    groq`*[_type == "clientMark"] | order(order asc) { name, "variant": coalesce(variant, 1), "logo": logo.asset->url }`,
   );
   return rows.map((m) => ({ ...m, logo: m.logo ?? undefined }));
 });
 
 export const getTestimonials = cache(async (): Promise<Testimonial[]> =>
-  sanityFetch<Testimonial[]>(groq`*[_type == "testimonial" && isPlaceholder != true] | order(order asc) { quote, who, "isPlaceholder": coalesce(isPlaceholder, false) }`),
+  sanityFetch<Testimonial[]>(groq`*[_type == "testimonial"] | order(order asc) { quote, who, "isPlaceholder": coalesce(isPlaceholder, false) }`),
 );
 
 const getCopyDoc = cache(async (key: CopyKey) => sanityFetch<Record<string, unknown> | null>(groq`*[_id == $id][0]`, { id: `copy_${key}` }));
@@ -122,13 +116,25 @@ export const getWa = cache(async (): Promise<WaConfig> => {
   const s = await sanityFetch<{ waNumber?: string; templates?: Record<string, Record<string, string>> } | null>(groq`*[_id == "settings"][0]{ waNumber, templates }`);
   const templates = { ...DEFAULT_WA.templates };
   for (const k of Object.keys(templates) as (keyof typeof templates)[]) {
-    templates[k] = { id: noPrice(s?.templates?.[k]?.id?.trim() || templates[k].id), en: noPrice(s?.templates?.[k]?.en?.trim() || templates[k].en) };
+    templates[k] = { id: s?.templates?.[k]?.id?.trim() || templates[k].id, en: s?.templates?.[k]?.en?.trim() || templates[k].en };
   }
   return { number: s?.waNumber?.trim() || DEFAULT_WA.number, templates };
 });
 
-/** Older message templates in the CMS still carry a "({price})" slot: the site shows no prices, so it goes. */
-const noPrice = (t: string) => t.replace(/\s*\(\{price\}\)/g, "").replace(/\s*\{price\}/g, "");
+export const formatIdr = (n: number) => "Rp " + n.toLocaleString("id-ID");
+export const formatUsd = (n: number) => "$" + n;
+
+/**
+ * A product's prices for one language: English pages are for buyers abroad, so USD leads there and rupiah is the
+ * aside; Indonesian pages are the other way round. The struck-through price follows the lead currency.
+ */
+export function prices(p: Pick<Product, "priceIdr" | "priceUsd" | "wasIdr">, locale: Locale) {
+  const usdFirst = locale === "en" && p.priceUsd > 0;
+  const wasUsd = p.wasIdr && p.priceIdr ? Math.round((p.priceUsd * p.wasIdr) / p.priceIdr) : 0;
+  return usdFirst
+    ? { main: formatUsd(p.priceUsd), alt: formatIdr(p.priceIdr), was: p.wasIdr ? formatUsd(wasUsd) : null }
+    : { main: formatIdr(p.priceIdr), alt: p.priceUsd ? formatUsd(p.priceUsd) : "", was: p.wasIdr ? formatIdr(p.wasIdr) : null };
+}
 
 /** WhatsApp links for server components: `const w = await getWaLinks(); w.href("order", locale, data)`. */
 export async function getWaLinks() {
