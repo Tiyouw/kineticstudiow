@@ -21,7 +21,7 @@ type Data = {
 };
 
 const KIND_LABEL: Record<string, string> = {
-  order: "Order maskot premade", ask: "Tanya soal maskot", custom: "Kirim brief custom", project: "Tanya dari halaman karya", general: "Chat WhatsApp umum", email: "Email",
+  order: "Order ilustrasi premade", ask: "Tanya soal ilustrasi", custom: "Kirim brief custom", project: "Tanya dari halaman karya", general: "Chat WhatsApp umum", email: "Email",
 };
 const DEVICE: Record<string, string> = { desktop: "Komputer", mobile: "HP", tablet: "Tablet" };
 const n = (x: number) => x.toLocaleString("id-ID");
@@ -177,7 +177,7 @@ export default function Stats() {
               <Section title="Calon pembeli" sub="Berapa kali pengunjung menekan tombol WhatsApp atau email. Dihitung sejak fitur ini aktif.">
                 <Grid columns={2} gap={3}>
                   <Big label="Klik WhatsApp + email" value={n(data.clicks.total)} />
-                  <Big label="Order maskot premade" value={n(data.clicks.byKind.order ?? 0)} hint={`Brief custom: ${n(data.clicks.byKind.custom ?? 0)}`} />
+                  <Big label="Order ilustrasi premade" value={n(data.clicks.byKind.order ?? 0)} hint={`Brief custom: ${n(data.clicks.byKind.custom ?? 0)}`} />
                 </Grid>
                 <Panel title="Klik per hari"><Bars data={data.clicks.byDay.map((d) => ({ label: shortDay(d.day), value: d.count }))} color="#3aa76d" /></Panel>
                 <Grid columns={cols} gap={3}>

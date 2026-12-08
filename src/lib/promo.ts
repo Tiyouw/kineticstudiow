@@ -1,5 +1,5 @@
 /**
- * Promo posts for new premade mascots: when a mascot is published, a "Post Threads saja" draft is made for it
+ * Promo posts for new premade illustrations: when a mascot is published, a "Post Threads saja" draft is made for it
  * (photo, name, shop link; no price), marked Siap in the Agenda so Fatwa only has to schedule or queue it.
  * When the mascot sells, its unsent promo draft is removed (a scheduled one is skipped by publishPending).
  */
@@ -18,7 +18,7 @@ type P = { _id: string; no?: string; name?: string; slug?: string; image?: strin
 
 export function promoCaption(p: P) {
   return [
-    `New premade mascot: #${p.no ?? ""} ${p.name ?? ""}`.trim(),
+    `New premade illustration: #${p.no ?? ""} ${p.name ?? ""}`.trim(),
     "One of a kind, sold to one brand only. Ask about it on WhatsApp or by email.",
     "Make it yours, name and colours adjusted for your brand.",
   ].join("\n");

@@ -12,6 +12,8 @@ export interface Product {
   description: L10n;
   sold: boolean;
   image: string; // /assets/...
+  /** the image's focal point (Sanity hotspot, 0..1): the card crops around it */
+  focus?: { x: number; y: number } | null;
   gallery: string[];
   tone: ArtTone;
   isPlaceholder: boolean;

@@ -18,7 +18,7 @@ const IMG = (f: string) => `"${f}": select(defined(${f}.asset) => ${f}.asset->ur
 const GALLERY = `"gallery": coalesce(gallery[defined(asset)].asset->url + "?auto=format&fit=max&w=1400", [])`;
 
 // No price field is ever read: the catalogue is a showcase, enquiries go to WhatsApp or email.
-const PRODUCT = groq`{ no, "slug": slug.current, name, "description": { "en": coalesce(description.en, ""), "id": coalesce(description.id, "") }, "sold": coalesce(sold, false), ${IMG("image")}, ${GALLERY}, "tone": coalesce(tone, ""), "isPlaceholder": coalesce(isPlaceholder, false) }`;
+const PRODUCT = groq`{ no, "slug": slug.current, name, "description": { "en": coalesce(description.en, ""), "id": coalesce(description.id, "") }, "sold": coalesce(sold, false), ${IMG("image")}, "focus": image.hotspot{ x, y }, ${GALLERY}, "tone": coalesce(tone, ""), "isPlaceholder": coalesce(isPlaceholder, false) }`;
 
 type Raw<T> = Omit<T, "gallery"> & { gallery: string[] };
 const fixProduct = (p: Raw<Product>): Product => ({

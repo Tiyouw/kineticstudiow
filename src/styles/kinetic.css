@@ -150,10 +150,11 @@ h1,h2,h3,p{overflow-wrap:anywhere}
 .tk{position:relative;display:flex;flex-direction:column;background:var(--chalk);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s var(--ease),box-shadow .15s var(--ease),opacity .25s}
 .tk:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .tk-band{display:flex;justify-content:space-between;gap:6px;background:var(--ink);color:var(--chalk);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px}
-.tk-art{position:relative;display:grid;place-items:center;aspect-ratio:1/.86;margin:10px 10px 0;border:2px solid var(--ink);background-color:var(--paper);background-image:var(--dots);background-size:6px 6px;overflow:hidden;text-decoration:none}
+.tk-art{position:relative;display:grid;place-items:center;aspect-ratio:3/4;margin:10px 10px 0;border:2px solid var(--ink);background-color:var(--paper);background-image:var(--dots);background-size:6px 6px;overflow:hidden;text-decoration:none}
 .tk-art::before{content:"";position:absolute;inset:12px 12px 22px;background:var(--paper);border-radius:50%}
-.tk-art img{position:relative;height:68%;width:auto;margin-bottom:12px;transition:transform .3s var(--ease)}
-.tk:hover .tk-art img{transform:rotate(-3deg) scale(1.04)}
+.tk-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform .3s var(--ease)}
+.tk-art:has(img)::before{display:none}
+.tk:hover .tk-art img{transform:scale(1.05)}
 .tk-art.art-ink{background-color:var(--ink);background-image:none}
 .tk-art.art-ink::before{background:var(--deep)}
 .tk-art.art-red{background-color:var(--red);background-image:none}

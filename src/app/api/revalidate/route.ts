@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     await pingIndexNow(urls);
     // Journal entries ticked "Kirim ke Threads" go out once published; the daily cron retries any that fail.
     // Run on every webhook, not only post ones: the payload may not carry _type.
-    // a new premade mascot gets a ready-to-schedule Threads promo; a sold one loses its unsent promo
+    // a new premade illustration gets a ready-to-schedule Threads promo; a sold one loses its unsent promo
     await syncPromos().catch((e) => console.error("promo", e));
     await publishPending().catch((e) => console.error("Threads", e));
   });

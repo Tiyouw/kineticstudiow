@@ -26,7 +26,7 @@ const img = (name: string, title: string, required = false) =>
   defineField({ name, title, type: "image", options: { hotspot: true }, validation: required ? (r) => r.required() : undefined });
 
 export const product = defineType({
-  name: "product", title: "Produk (maskot premade)", type: "document",
+  name: "product", title: "Produk (ilustrasi premade)", type: "document",
   fields: [
     defineField({ name: "no", title: "Nomor", type: "string", description: "Tiga digit, misalnya 021. Nomor terbesar tampil paling depan di toko.", validation: (r) => r.required() }),
     defineField({ name: "name", title: "Nama", type: "string", description: "Ditulis kapital, misalnya BURGER BROS.", validation: (r) => r.required() }),
@@ -70,9 +70,12 @@ export const project = defineType({
     defineField({ name: "gallery", title: "Galeri", type: "array", of: [defineArrayMember({ type: "image", options: { hotspot: true } })] }),
     defineField({ name: "tone", title: "Warna latar", type: "string", options: { list: TONES, layout: "radio", direction: "horizontal" }, initialValue: "" }),
     defineField({ name: "real", title: "Karya asli (bukan placeholder)", type: "boolean", initialValue: true }),
+    defineField({ name: "unconfirmed", title: "Belum dikonfirmasi (diambil dari Instagram)", type: "boolean", initialValue: false, description: "Diisi otomatis dari post Instagram Kinetic. Cek judul, kategori, dan teksnya: kalau benar, matikan ini lalu Publish. Kalau bukan karya klien, hapus dokumennya." }),
+    defineField({ name: "sources", title: "Post Instagram sumber", type: "array", of: [{ type: "url" }], readOnly: true, hidden: ({ document }) => !document?.sources }),
+    defineField({ name: "sourceNote", title: "Catatan sumber", type: "string", readOnly: true, hidden: ({ document }) => !document?.sourceNote }),
   ],
   orderings: [{ title: "Urutan", name: "id", by: [{ field: "id", direction: "asc" }] }],
-  preview: { select: { id: "id", title: "title.id", cat: "category", media: "image" }, prepare: ({ id, title, cat, media }) => ({ title: `${id} · ${title ?? ""}`, subtitle: cat, media }) },
+  preview: { select: { id: "id", title: "title.id", cat: "category", media: "image", u: "unconfirmed" }, prepare: ({ id, title, cat, media, u }) => ({ title: `${id} · ${title ?? ""}`, subtitle: [u ? "BELUM DIKONFIRMASI" : "", cat].filter(Boolean).join(" · "), media }) },
 });
 
 export const testimonial = defineType({
@@ -159,7 +162,7 @@ export const post = defineType({
       validation: (r) => r.max(500).custom((v: string | undefined, ctx) => (ctx.document?.kind !== "short" || v?.trim() ? true : "Wajib untuk Post Threads saja")),
       description: "Teks pendek untuk Threads/X (maks. 500 karakter). Link ke tulisan (atau Link di bawah) ditambahkan otomatis." }),
     defineField({ name: "link", title: "Link (opsional)", type: "url", hidden: (c) => !isShort(c), description: "Ditambahkan di akhir post Threads, misalnya halaman maskot di toko." }),
-    defineField({ name: "promoFor", title: "Promo untuk maskot", type: "reference", weak: true, to: [{ type: "product" }], readOnly: true, hidden: ({ document }) => !document?.promoFor, description: "Dibuat otomatis saat maskot premade baru terbit. Tidak dikirim kalau maskotnya sudah terjual." }),
+    defineField({ name: "promoFor", title: "Promo untuk ilustrasi", type: "reference", weak: true, to: [{ type: "product" }], readOnly: true, hidden: ({ document }) => !document?.promoFor, description: "Dibuat otomatis saat maskot premade baru terbit. Tidak dikirim kalau maskotnya sudah terjual." }),
     // nothing is stored here: the field only shows the share buttons and ready-to-paste captions
     defineField({ name: "share", title: "Bagikan", type: "string", readOnly: true, hidden: isShort, components: { input: SharePanel }, description: "Buka X, Threads, dan lainnya dengan caption dan link sudah terisi, atau copy caption-nya." }),
     defineField({ name: "related", title: "Terkait dengan", hidden: isShort, type: "reference", to: [{ type: "product" }, { type: "project" }], description: "Opsional: maskot atau karya yang dibahas. Tampil sebagai kartu di bawah tulisan." }),
@@ -214,7 +217,7 @@ export const post = defineType({
 
 const WA_KINDS: { name: string; title: string; vars: string }[] = [
   { name: "general", title: "Chat umum", vars: "" },
-  { name: "order", title: "Beli maskot premade", vars: "{no} {name} {price}" },
+  { name: "order", title: "Beli ilustrasi premade", vars: "{no} {name} {price}" },
   { name: "ask", title: "Tanya soal maskot", vars: "{no} {name}" },
   { name: "project", title: "Lihat karya", vars: "{project}" },
   { name: "custom", title: "Form pesan custom", vars: "{name} {brand} {business} {services} {style} {usage} {budget} {deadline} {notes}" },

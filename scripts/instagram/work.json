@@ -1,0 +1,20 @@
+{
+ "_about": "Work (custom / by-request projects) read from Kinetic's own Instagram done-work and client posts (Dec 2026). One project per client; images are the posts' own. category and services follow the caption's words; 'unclear' says where the caption doesn't say. Imported by import_work.py as unpublished drafts marked 'Belum dikonfirmasi'. Newest first.",
+ "projects": [
+  {"name": "Crazylife", "posts": ["DgSGxRRk3LT"], "category": "merch", "services": ["Zine artwork", "Artwork zine"], "unclear": "a zine submission (LOTS OF HAND), not a paid commission; category not stated"},
+  {"name": "Silent Rider", "posts": ["DfHbLHYkZ3z"], "category": "mascot", "services": ["Mascot illustration", "Ilustrasi maskot"]},
+  {"name": "GMTJBR", "posts": ["Det_zgvEwdo"], "category": "merch", "services": ["Illustration", "Ilustrasi"], "unclear": "caption only says 'retro vibes for the fixed gear community'; category not stated"},
+  {"name": "Freshly Baked", "posts": ["DeeOk9bE87B", "Dc5zeiKEzM6"], "category": "mascot", "services": ["Illustration set and mascot", "Set ilustrasi dan maskot"]},
+  {"name": "Rambo Carwash", "posts": ["Dd6LbajE4s_"], "category": "merch", "services": ["Poster illustration", "Ilustrasi poster"], "unclear": "a poster: none of the four categories fits exactly"},
+  {"name": "KANE Dimsum", "posts": ["DcLdOvck_QK", "DT7mMyAEkq9"], "category": "brand", "services": ["Branding, menu design and mascot illustration", "Branding, desain menu, dan ilustrasi maskot"]},
+  {"name": "Maqohii", "posts": ["DbvIuuOE7z7"], "category": "merch", "services": ["T-shirt illustration", "Ilustrasi kaos"]},
+  {"name": "Grace Recycled", "posts": ["DZZyeupE993"], "category": "mascot", "services": ["Character design", "Desain karakter"]},
+  {"name": "The Fourth", "posts": ["DXtpPMmEQCg"], "category": "merch", "services": ["Illustration", "Ilustrasi"], "unclear": "caption: 'something you can actually hold'; the item and category are not stated"},
+  {"name": "Katalis Fest", "posts": ["DVYTTReEa5C"], "category": "merch", "services": ["Illustration", "Ilustrasi"], "unclear": "caption only says 'Done work'; category not stated"},
+  {"name": "pelaricercer", "posts": ["DSHw0Z4Eg1s", "DQRSI22EkTz"], "category": "merch", "services": ["T-shirt graphics", "Grafis kaos"], "unclear": "name is the Instagram handle"},
+  {"name": "GULV", "posts": ["DRMgN_HEUYM", "DQ4QuPWkuzx"], "category": "merch", "services": ["Mascot, stickers and T-shirts", "Maskot, stiker, dan kaos"]},
+  {"name": "Grey Castle", "posts": ["DMr6CdsRmUH"], "category": "merch", "services": ["Band design", "Desain band"], "unclear": "a gig/band design; category not stated"},
+  {"name": "Lokal Reelz", "posts": ["DL4gWZXRTIj", "DLzW0C3xnpX"], "category": "merch", "services": ["Illustration", "Ilustrasi"], "unclear": "caption: 'fishing-themed illustration' (the artwork is a Bait & Tackle badge); category not stated"},
+  {"name": "Young Barbershop", "posts": ["DLCkqObSiyj"], "category": "brand", "services": ["Logo", "Logo"]}
+ ]
+}
