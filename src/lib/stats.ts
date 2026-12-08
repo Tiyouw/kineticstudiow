@@ -12,7 +12,7 @@ const WIB = 7 * 3_600_000;
 /** YYYY-MM-DD in WIB. */
 export const wibDay = (t = Date.now()) => new Date(t + WIB).toISOString().slice(0, 10);
 const docId = (day: string) => `secrets.stats.${day}`;
-/** A Sanity attribute name from a slug: letters, digits and underscores only. */
+/** A JSON key from a slug: letters, digits and underscores only. */
 const key = (slug: string) => `p_${slug.replace(/[^a-z0-9]/g, "_")}`;
 
 export async function countClick(kind: Kind, slug?: string, locale?: string) {

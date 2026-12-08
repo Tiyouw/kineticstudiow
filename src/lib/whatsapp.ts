@@ -45,6 +45,8 @@ const T: Record<WaKind, Record<Locale, string>> = {
 export interface WaConfig {
   number: string;
   templates: Record<WaKind, Record<Locale, string>>;
+  /** the studio's email (Kontak in the admin); SOCIAL.email when not set */
+  email?: string;
 }
 
 /** The defaults in code. The number and templates edited in the Studio (getWa) replace them. */
@@ -74,5 +76,5 @@ const SUBJECT: Record<WaKind, Record<Locale, string>> = {
 export function mailHref(kind: WaKind, locale: Locale, data: WaData = {}, cfg: WaConfig = DEFAULT_WA): string {
   const subject = SUBJECT[kind][locale].replace(/\{(\w+)\}/g, (_, k: keyof WaData) => String(data[k] ?? "")).replace(/\s+/g, " ").trim();
   const body = waText(kind, locale, data, cfg);
-  return `mailto:${SOCIAL.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${cfg.email || SOCIAL.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

@@ -9,16 +9,11 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@sanity/client": "^7.28.0",
-    "@sanity/image-url": "^1.2.0",
-    "@sanity/ui": "^3.5.5",
     "@vercel/analytics": "^1.6.1",
     "next": "15.5.29",
-    "next-sanity": "^11.6.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sanity": "^4.22.1",
-    "styled-components": "^6.6.0"
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

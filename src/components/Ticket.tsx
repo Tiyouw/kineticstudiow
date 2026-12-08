@@ -12,7 +12,7 @@ export default function Ticket({ p, locale, c, stampDelay }: { p: Product; local
   const t = c.product;
   return (
     <article className={"tk" + (p.sold ? " sold" : "")} id={`tk-${p.no}`} data-status={p.sold ? "sold" : "available"}>
-      <div className="tk-band"><span>{t.premade}</span><span>{t.exclusive}</span></div>
+      <div className="tk-band"><span>{p.kind === "limited" ? t.limited : t.premade}</span><span>{t.exclusive}</span></div>
       <Link className={`tk-art ${p.tone}`} href={link} aria-label={`${p.name}, ${t.seeDetails}`}>
         <img src={p.image} alt={`#${p.no} ${p.name}, ${t.premade}`} loading="lazy" style={p.focus ? { objectPosition: `${Math.round(p.focus.x * 100)}% ${Math.round(p.focus.y * 100)}%` } : undefined} />
         {p.sold ? <span className="stamp" style={stampDelay ? { ["--sd" as string]: stampDelay } : undefined}>{t.sold}</span> : null}

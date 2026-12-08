@@ -14,6 +14,8 @@ export interface Product {
   /** Showcase only: the site never shows a price. Buyers ask on WhatsApp or by email. */
   description: L10n;
   sold: boolean;
+  /** premade (sold once) or limited (a small run) */
+  kind: "premade" | "limited";
   image: string; // /assets/...
   /** the image's focal point (Sanity hotspot, 0..1): the card crops around it */
   focus?: { x: number; y: number } | null;

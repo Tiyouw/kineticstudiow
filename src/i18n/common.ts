@@ -38,6 +38,7 @@ const common = {
     },
     product: {
       premade: "Premade",
+      limited: "Limited",
       exclusive: "Exclusive",
       available: "Available",
       sold: "Sold",
@@ -104,6 +105,7 @@ const common = {
     },
     product: {
       premade: "Premade",
+      limited: "Limited",
       exclusive: "Eksklusif",
       available: "Tersedia",
       sold: "Terjual",

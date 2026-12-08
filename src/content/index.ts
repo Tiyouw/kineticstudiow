@@ -9,6 +9,7 @@ import { mergeCopy } from "@/cms/copy";
 import type { Doc } from "@/cms/db";
 import { DICTS, type Copy, type CopyKey } from "@/i18n/dicts";
 import type { Locale } from "@/lib/i18n";
+import { SOCIAL } from "@/lib/site";
 import { DEFAULT_WA, mailHref, waHref, waText, type WaConfig, type WaData, type WaKind } from "@/lib/whatsapp";
 import type { ArtTone, ClientMark, L10nLike, Post, PortableBlock, Product, Project, Testimonial, WorkCategory } from "./types";
 
@@ -34,6 +35,16 @@ const asc = <T,>(get: (x: T) => unknown) => (a: T, b: T) => {
   return x < y ? -1 : 1;
 };
 const desc = <T,>(get: (x: T) => unknown) => (a: T, b: T) => -asc(get)(a, b);
+/** The order set in the admin (one `order-<type>` document listing ids, by dragging) first; items not in it
+ *  after, in `fallback` order (the old number order). */
+async function byOrder(type: string, fallback: (a: Doc, b: Doc) => number) {
+  const ids = ((await docById(`order-${type}`))?.ids as string[] | undefined) ?? [];
+  const at = new Map(ids.map((id, i) => [id, i]));
+  return (a: Doc, b: Doc) => {
+    const x = at.get(a._id) ?? Infinity, y = at.get(b._id) ?? Infinity;
+    return x !== y ? (x < y ? -1 : 1) : fallback(a, b);
+  };
+}
 
 // No price field is ever read: the catalogue is a showcase, enquiries go to WhatsApp or email.
 function toProduct(d: Doc): Product {
@@ -46,6 +57,7 @@ function toProduct(d: Doc): Product {
     name: String(d.name ?? ""),
     description: { en: (d.description as Any)?.en ?? "", id: (d.description as Any)?.id ?? "" },
     sold: !!d.sold,
+    kind: d.kind === "limited" ? "limited" : "premade",
     image: image ?? FALLBACK,
     focus: hs && typeof hs.x === "number" ? { x: hs.x, y: hs.y } : null,
     gallery: g.length ? g : [image ?? FALLBACK],
@@ -54,12 +66,13 @@ function toProduct(d: Doc): Product {
   };
 }
 
-export const getProducts = cache(async (): Promise<Product[]> =>
-  (await docsOf("product"))
+export const getProducts = cache(async (): Promise<Product[]> => {
+  const order = await byOrder("product", desc((d) => d.no));
+  return (await docsOf("product"))
     .filter((d) => slugOf(d) && d.isPlaceholder !== true && d.showOnSite !== false)
-    .sort(desc((d) => d.no))
-    .map(toProduct),
-);
+    .sort(order)
+    .map(toProduct);
+});
 
 export async function getProduct(slug: string): Promise<Product | null> {
   return (await getProducts()).find((p) => p.slug === slug) ?? null;
@@ -67,7 +80,9 @@ export async function getProduct(slug: string): Promise<Product | null> {
 
 export const getProjects = cache(async (): Promise<Project[]> => {
   const all = await showUnconfirmed();
-  const docs = (await docsOf("project")).filter((d) => d.real !== false && (all || d.unconfirmed !== true)).sort(asc((d) => d.id));
+  const docs = (await docsOf("project"))
+    .filter((d) => d.real !== false && d.showOnSite !== false && (all || d.unconfirmed !== true))
+    .sort(await byOrder("project", asc((d) => d.id)));
   const taken = new Set<string>();
   return docs.map((d) => {
     const image = imageUrl(d.image);
@@ -151,7 +166,7 @@ export const getClientMarks = cache(async (): Promise<ClientMark[]> => {
   const all = await showUnconfirmed();
   return (await docsOf("clientMark"))
     .filter((d) => !SEED_MARKS.includes(d._id) && (all || d.unconfirmed !== true))
-    .sort(asc((d) => d.order))
+    .sort(await byOrder("clientMark", asc((d) => d.order)))
     .map((d) => ({ name: String(d.name ?? ""), variant: (Number(d.variant) || 1) as ClientMark["variant"], logo: imageUrl(d.logo, 480) ?? undefined }));
 });
 
@@ -170,12 +185,13 @@ export async function getCopy<K extends CopyKey>(key: K, locale: Locale): Promis
 
 /** WhatsApp number and message templates. */
 export const getWa = cache(async (): Promise<WaConfig> => {
-  const s = (await docById("settings")) as { waNumber?: string; templates?: Record<string, Record<string, string>> } | null;
+  const s = (await docById("settings")) as { waNumber?: string; email?: string; templates?: Record<string, Record<string, string>> } | null;
   const templates = { ...DEFAULT_WA.templates };
   for (const k of Object.keys(templates) as (keyof typeof templates)[]) {
     templates[k] = { id: noPrice(s?.templates?.[k]?.id?.trim() || templates[k].id), en: noPrice(s?.templates?.[k]?.en?.trim() || templates[k].en) };
   }
-  return { number: s?.waNumber?.trim() || DEFAULT_WA.number, templates };
+  const email = s?.email?.trim();
+  return { number: s?.waNumber?.trim() || DEFAULT_WA.number, templates, ...(email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? { email } : {}) };
 });
 
 /** Older message templates still carry a "({price})" slot: the site shows no prices, so it goes. */
@@ -186,6 +202,7 @@ export async function getWaLinks() {
   const cfg = await getWa();
   return {
     cfg,
+    email: cfg.email || SOCIAL.email,
     href: (kind: WaKind, locale: Locale, data?: WaData) => waHref(kind, locale, data, cfg),
     text: (kind: WaKind, locale: Locale, data?: WaData) => waText(kind, locale, data, cfg),
     mail: (kind: WaKind, locale: Locale, data?: WaData) => mailHref(kind, locale, data, cfg),
