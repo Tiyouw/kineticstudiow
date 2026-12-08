@@ -94,9 +94,15 @@ export const clientMark = defineType({
     defineField({ name: "variant", title: "Gaya tulisan", type: "number", options: { list: [1, 2, 3, 4, 5, 6] }, initialValue: 1, description: "Gaya 1 sampai 6, sesuai desain strip logo." }),
     img("logo", "Logo (opsional)"),
     defineField({ name: "order", title: "Urutan", type: "number", initialValue: 1 }),
+    defineField({ name: "unconfirmed", title: "Belum dikonfirmasi (diambil dari Instagram)", type: "boolean", initialValue: false, description: "Diisi otomatis dari post Instagram Kinetic. Cek namanya: kalau benar, matikan ini lalu Publish. Kalau bukan klien, hapus dokumennya." }),
+    defineField({ name: "sources", title: "Post Instagram sumber", type: "array", of: [{ type: "url" }], readOnly: true, hidden: ({ document }) => !document?.sources }),
+    defineField({ name: "sourceNote", title: "Dari mana namanya", type: "string", readOnly: true, hidden: ({ document }) => !document?.sourceNote }),
   ],
   orderings: [{ title: "Urutan", name: "order", by: [{ field: "order", direction: "asc" }] }],
-  preview: { select: { title: "name", media: "logo" } },
+  preview: {
+    select: { title: "name", media: "logo", u: "unconfirmed" },
+    prepare: ({ title, media, u }) => ({ title, media, subtitle: u ? "BELUM DIKONFIRMASI · dari Instagram" : undefined }),
+  },
 });
 
 /** Simple rich text for Journal posts: paragraphs, bold/italic and links. */

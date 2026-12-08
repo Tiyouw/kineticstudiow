@@ -35,6 +35,7 @@ const SECTIONS: { title: string; steps: string[] }[] = [
     steps: [
       "Testimoni: isi Kutipan dan Nama dan keterangan, lalu matikan Masih placeholder.",
       "Logo klien: kalau kamu upload Logo, gambar logo asli menggantikan tulisan nama di strip klien.",
+      "Logo klien yang bertanda BELUM DIKONFIRMASI diambil dari post Instagram Kinetic (link post-nya ada di dokumen). Kalau benar klien: matikan tanda itu lalu Publish. Kalau bukan: hapus. Yang belum di-Publish tidak tampil di website.",
     ],
   },
   {

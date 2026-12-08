@@ -15,7 +15,7 @@ export default function Clients({ marks, c, id = "clients" }: { marks: ClientMar
       <div id="clients-inner">
         <div id="clients-head"><h2 className="label">{c.clients.title}</h2></div>
         <div id="clients-strip" aria-label={c.clients.title}>
-          <div id="clients-track">
+          <div id="clients-track" style={{ "--n": marks.length } as React.CSSProperties}>
             {marks.map((m) => <Mark key={m.name} m={m} />)}
             {marks.map((m) => <Mark key={m.name + "-dup"} m={m} hidden />)}
           </div>

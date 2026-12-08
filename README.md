@@ -51,6 +51,7 @@ The Sanity CLI needs Node 20.19+ / 22 (`npx -y node@22 node_modules/sanity/bin/s
 | `src/lib/img.ts` | srcset helper for the WebP brand art in `public/assets/` |
 | `scripts/seed-sanity.ts` | one-time seed of the CMS from `data.ts` (uses `createIfNotExists`) |
 | `scripts/instagram/import_ig.py` | imports Instagram product posts as unpublished drafts (`fetch`, `list`, `import`; re-runnable, skips imported posts). Which posts are products, their names (from the artwork) and sold state: `picks.json`. All 62 posts were read on 2026-12-08 (12 logged out, 50 in the owner's logged-in browser) |
+| `scripts/instagram/import_clients.py` | puts the clients named in Kinetic's Instagram posts (`clients.json`: name, source posts, where the name was read) into Sanity as name-only 'Logo klien' drafts marked *Belum dikonfirmasi*. Fatwa publishes the right ones and deletes the rest; drafts show on previews only |
 | `scripts/flatten-halftone.py` | removes the halftone dots from the flat brand PNGs (no redraw); then regenerate the WebP twins |
 | `scripts/qa-fatwa.py` | Playwright QA: no price, WA + email links, no halftone, credit once, no placeholders, no console errors (390/1440, EN + ID) |
 | `.github/workflows/sanity-backup.yml` | weekly CMS backup |

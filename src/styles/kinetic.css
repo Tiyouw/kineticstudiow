@@ -296,7 +296,7 @@ h1,h2,h3,p{overflow-wrap:anywhere}
 #clients-head{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 20px 16px}
 #clients-head span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#D5DBE6}
 #clients-strip{position:relative;overflow:hidden}
-#clients-track{display:flex;align-items:center;width:max-content;padding:6px 0;animation:marquee 32s linear infinite}
+#clients-track{display:flex;align-items:center;width:max-content;padding:6px 0;animation:marquee calc(var(--n, 6) * 5.4s) linear infinite}
 @keyframes marquee{to{transform:translateX(-50%)}}
 .mk{margin-right:40px;white-space:nowrap;color:var(--chalk);line-height:1}
 .mk-1{font-family:var(--display);font-size:22px;text-transform:uppercase;border:2px solid var(--chalk);border-radius:999px;padding:8px 16px}

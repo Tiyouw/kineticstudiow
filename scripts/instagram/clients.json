@@ -1,0 +1,20 @@
+{
+ "_about": "Clients Kinetic worked for, read from Kinetic's own Instagram posts (Dec 2026). Only names written in a caption or on the artwork; 'from' says which. Imported by import_clients.py as unpublished drafts marked 'Belum dikonfirmasi' for Fatwa to confirm (publish) or delete in /studio. Newest work first.",
+ "clients": [
+  {"name": "Crazylife", "variant": 3, "posts": ["DgSGxRRk3LT"], "from": "caption: 'Art for zine submission LOTS OF HAND by Crazylife'", "unclear": "a zine submission, not a paid commission"},
+  {"name": "Silent Rider", "variant": 2, "posts": ["DfHbLHYkZ3z"], "from": "caption: 'DONE WORK — SILENT RIDER (SRD)'"},
+  {"name": "GMTJBR", "variant": 5, "posts": ["Det_zgvEwdo"], "from": "caption: 'Done work for GMTJBR'"},
+  {"name": "Freshly Baked", "variant": 6, "posts": ["DeeOk9bE87B", "Dc5zeiKEzM6"], "from": "caption: 'Commission work done for @freshlybaked_fightwear … for Freshly Baked'"},
+  {"name": "Rambo Carwash", "variant": 1, "posts": ["Dd6LbajE4s_"], "from": "caption: 'A custom poster illustration I made for Rambo Carwash'"},
+  {"name": "KANE Dimsum", "variant": 5, "posts": ["DcLdOvck_QK", "DT7mMyAEkq9"], "from": "caption: 'for my client KANE Dimsum' / 'Done work branding for KANE'; artwork: KANE"},
+  {"name": "Maqohii", "variant": 2, "posts": ["DbvIuuOE7z7"], "from": "caption: 'T-Shirt illustration design for @maqohii'; artwork: MAQOHII Coffee And Space"},
+  {"name": "Grace Recycled", "variant": 6, "posts": ["DZZyeupE993"], "from": "caption: 'Design I did for @gracerecycled … my client'; artwork: GRACE RECYCLED"},
+  {"name": "The Fourth", "variant": 3, "posts": ["DXtpPMmEQCg"], "from": "caption: 'Commission work for The Fourth'"},
+  {"name": "Katalis Fest", "variant": 1, "posts": ["DVYTTReEa5C"], "from": "caption: 'Done work for @katalis.fest'; artwork: KATALIS FEST"},
+  {"name": "pelaricercer", "variant": 4, "posts": ["DSHw0Z4Eg1s", "DQRSI22EkTz"], "from": "caption: 'Recent Graphic for @pelaricercer' (the handle; no other name on the artwork)", "unclear": "only the Instagram handle; Fatwa may know the proper spelling"},
+  {"name": "GULV", "variant": 5, "posts": ["DRMgN_HEUYM", "DQ4QuPWkuzx"], "from": "caption: 'Recently design for @gulv.works'; artwork: GULV"},
+  {"name": "Grey Castle", "variant": 3, "posts": ["DMr6CdsRmUH"], "from": "caption: 'Another design for @_greycastle'; artwork: GREY CASTLE"},
+  {"name": "Lokal Reelz", "variant": 2, "posts": ["DLzW0C3xnpX", "DL4gWZXRTIj"], "from": "caption: 'Commission drop for \"LOKAL REELZ\"'; artwork: Lokal Reelz Bait & Tackle"},
+  {"name": "Young Barbershop", "variant": 1, "posts": ["DLCkqObSiyj"], "from": "caption: 'Done Logo project for @youngbarbershop_'; artwork: YOUNG BARBERSHOP"}
+ ]
+}
