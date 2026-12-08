@@ -27,7 +27,7 @@ export function promoCaption(p: P) {
 export async function syncPromos() {
   if (!process.env.SANITY_API_WRITE_TOKEN) return { skipped: "no token" };
   const fresh = await db.fetch<P[]>(
-    `*[_type == "product" && !(_id in path("drafts.**")) && _createdAt > $since && sold != true && defined(slug.current)
+    `*[_type == "product" && !(_id in path("drafts.**")) && _createdAt > $since && sold != true && showOnSite != false && defined(slug.current)
       && !(_id in coalesce(*[_id == $done][0].ids, []))]{ _id, no, name, "slug": slug.current, "image": image.asset._ref }`,
     { since: SINCE, done: DONE },
   );

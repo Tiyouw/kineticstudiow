@@ -209,7 +209,7 @@ def cmd_import(codes):
         doc = {
             "_id": f"drafts.product-ig-{it['code']}", "_type": "product",
             "no": f"{nxt:03d}", "name": p["name"], "slug": {"_type": "slug", "current": slug},
-            "sold": p["sold"], "description": {"en": p["description"], "id": ""},
+            "sold": p["sold"], "showOnSite": bool(picks().get(it["code"], {}).get("show")), "description": {"en": p["description"], "id": ""},
             "image": img(refs[0]), "gallery": [{"_key": f"g{n}", **img(r)} for n, r in enumerate(refs)],
             "tone": "", "isPlaceholder": False, "igUrl": it["url"], "igCode": it["code"],
         }

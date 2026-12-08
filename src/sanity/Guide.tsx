@@ -13,6 +13,7 @@ const SECTIONS: { title: string; steps: string[] }[] = [
       "Di Alamat halaman, klik Generate supaya link-nya dibuat otomatis.",
       "Isi Deskripsi (Indonesia dan English). Jangan tulis harga: website ini etalase, pembeli bertanya lewat WhatsApp atau email.",
       "Upload Gambar utama, lalu tambahkan Galeri kalau ada.",
+      "Tampil di website: biarkan menyala. Matikan kalau produk ini mau disembunyikan dari toko tanpa dihapus.",
       "Klik Publish di kanan bawah.",
     ],
   },

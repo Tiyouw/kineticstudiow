@@ -31,6 +31,7 @@ export const product = defineType({
     defineField({ name: "no", title: "Nomor", type: "string", description: "Tiga digit, misalnya 021. Nomor terbesar tampil paling depan di toko.", validation: (r) => r.required() }),
     defineField({ name: "name", title: "Nama", type: "string", description: "Ditulis kapital, misalnya BURGER BROS.", validation: (r) => r.required() }),
     defineField({ name: "slug", title: "Alamat halaman", type: "slug", options: { source: "name" }, description: "Klik Generate. Jadi bagian link: /shop/burger-bros", validation: (r) => r.required() }),
+    defineField({ name: "showOnSite", title: "Tampil di website", type: "boolean", initialValue: true, description: "Matikan untuk menyembunyikan produk ini dari toko tanpa menghapusnya." }),
     defineField({ name: "sold", title: "Sudah terjual", type: "boolean", initialValue: false }),
     L("description", "Deskripsi", true),
     img("image", "Gambar utama", true),
@@ -42,8 +43,8 @@ export const product = defineType({
   ],
   orderings: [{ title: "Nomor", name: "no", by: [{ field: "no", direction: "asc" }] }],
   preview: {
-    select: { no: "no", name: "name", sold: "sold", media: "image", ig: "igCode" },
-    prepare: ({ no, name, sold, media, ig }) => ({ title: `#${no} ${name ?? ""}`, subtitle: [sold ? "TERJUAL" : "Tersedia", ig ? "dari Instagram" : ""].filter(Boolean).join(" · "), media }),
+    select: { no: "no", name: "name", sold: "sold", media: "image", ig: "igCode", show: "showOnSite" },
+    prepare: ({ no, name, sold, media, ig, show }) => ({ title: `#${no} ${name ?? ""}`, subtitle: [show === false ? "DISEMBUNYIKAN" : "", sold ? "TERJUAL" : "Tersedia", ig ? "dari Instagram" : ""].filter(Boolean).join(" · "), media }),
   },
 });
 
