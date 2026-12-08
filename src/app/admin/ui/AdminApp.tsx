@@ -164,8 +164,12 @@ export default function AdminApp({ csrf, email, initialTab, dicts, copyTitles }:
         <header id="top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/badge-full.png" alt="Kinetic" />
-          <div className="ttl"><div className="disp">Kinetic Admin</div><div className="muted small">{pending.length ? `${pending.length} perubahan belum terbit` : "Semua sudah tayang"}</div></div>
-          {!desktop && pending.length ? <button type="button" className="btn line sm" onClick={() => setEdit({ kind: "pending" as any, id: "" })}>Lihat</button> : null}
+          <div className="ttl">
+            <div className="disp">Kinetic Admin</div>
+            {pending.length && !desktop ? (
+              <button type="button" className="muted small" style={{ border: 0, background: "none", padding: 0, textDecoration: "underline", textAlign: "left" }} onClick={() => setEdit({ kind: "pending" as any, id: "" })}>{pending.length} belum terbit · lihat</button>
+            ) : <div className="muted small">{pending.length ? `${pending.length} perubahan belum terbit` : "Semua sudah tayang"}</div>}
+          </div>
           {pubBtn}
         </header>
         <nav id="tabs" aria-label="Menu">

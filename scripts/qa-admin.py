@@ -7,7 +7,7 @@ add an illustration with a photo (a >4.5 MB JPEG, uploaded straight to R2), reor
 a Journal post, a page text, the contact email, and that each publish is live on the public site within a minute.
 Bundled Playwright Chromium only.
 """
-import io, os, re, sys, time, urllib.request, urllib.error, json
+import html, io, os, re, sys, time, urllib.request, urllib.error, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -96,7 +96,7 @@ with sync_playwright() as p:
         btn = page.locator("#top").get_by_role("button", name=re.compile("Terbitkan"))
         expect(btn).to_be_enabled(timeout=20000)
         btn.click()
-        expect(page.get_by_text(re.compile("sudah tayang"))).to_be_visible(timeout=60000)
+        expect(page.locator("#toast")).to_contain_text("sudah tayang", timeout=60000)
 
     # ---------- phone, 390 ----------
     ctx, page, errs = login({"width": 390, "height": 844})
@@ -129,14 +129,16 @@ with sync_playwright() as p:
     publish(page)
     def order():
         _, body, _ = http(f"/shop?t={time.time()}")
-        return re.findall(r'aria-label="([^"]+), see details"', body)
+        return [html.unescape(x) for x in re.findall(r'aria-label="([^"]+), see details"', body)]
+    # the admin's order of the items that are on the site must be the site's order
+    admin_order = [t.strip() for t in page.locator("#body .row:not(.off) .nm").all_text_contents()]
     t0 = time.time(); ok = False
     while time.time() - t0 < 60:
         o = order()
-        if "QA TEST ILLUSTRATION" in o and o.index("QA TEST ILLUSTRATION") >= 1:
+        if o and [x for x in admin_order if x in o] == o:
             ok = True; break
         time.sleep(2)
-    check("publish → new order is live within a minute", ok, f"{round(time.time() - t0, 1)}s; first: {order()[:3]}")
+    check("publish → new order is live within a minute", ok, f"{round(time.time() - t0, 1)}s; site: {order()[:4]}")
 
     # hide / show
     row = page.locator(".row", has_text="QA TEST ILLUSTRATION").first
@@ -153,7 +155,7 @@ with sync_playwright() as p:
 
     # clients: check one (option C's flow) and edit another
     page.locator("#tabs").get_by_role("button", name=re.compile("Klien")).click()
-    first = page.locator(".rev .big").first.inner_text()
+    first = page.locator(".rev .big").first.text_content().strip()
     page.get_by_role("button", name="Ya, tampilkan").click()
     expect(page.locator(".rev .big").first).not_to_have_text(first, timeout=20000)
     check("390: 'Cek klien' confirms one and moves to the next", True, first)
