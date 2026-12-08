@@ -92,10 +92,12 @@ def parse(code):
 SALE = re.compile(r"available for purchase|design for sale|for sale(?! ?❌)|design available|ready to buy|tersedia untuk dibeli|dijual", re.I)
 NOT_SALE = re.compile(r"not for sale|done work|commission work done|done for|art for zine", re.I)
 PRICE = re.compile(r"(rp\.?\s?\d|idr\s?\d|\$\s?\d|usd\s?\d|\d+\s?(k|rb|ribu|jt|juta)\b|harga|price|pricelist)", re.I)
-DROP_LINE = re.compile(r"(^\s*\W*\s*(available for purchase|design for sale|not for sale))|\bDM\b|📩|commissions? (are|is) open", re.I)
+DROP_LINE = re.compile(r"(^\s*\W*\s*(available for (purchase|sale)|design (available|for sale)|not for sale|sold))|\bDM\b|📩|\bemail\b|@\w+\.com|commissions?\b|discount|shop now|whatsapp in bio|special pric|grab it fast|available now|available for sale|^[-*.\s]+$|^—+$|^\W*thanks?\b|thank you", re.I)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍]")
 
 def classify(it):
+    if picks():
+        return "product" if it["code"] in picks() else "skipped"
     c = it["caption"]
     if NOT_SALE.search(c):
         return "not-product"
@@ -118,21 +120,35 @@ def clean(caption):
 def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60]
 
-def titles():
-    f = HERE / "titles.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+def picks():
+    """picks.json: the posts that are products (decided by reading each post), with the name on the artwork."""
+    f = HERE / "picks.json"
+    d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return {k: v for k, v in d.items() if not k.startswith("_")}
 
 def plan(it):
     lines = clean(it["caption"])
-    name = titles().get(it["code"]) or (lines[0] if lines else it["code"])
-    body = [l for l in lines if l.lower() != name.lower()]
-    return {"name": name.upper(), "description": "\n".join(body)}
+    pk = picks().get(it["code"], {})
+    name = pk.get("name") or (lines[0] if lines else it["code"])
+    key = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
+    drop = [key(x) for x in pk.get("drop", [])]
+    body = [l for l in lines if key(l) != key(name) and not any(key(l).startswith(x) for x in drop)]
+    return {"name": name.upper(), "description": "\n".join(body), "sold": bool(pk.get("sold"))}
 
 def items():
-    out = []
+    """Posts read logged out (item_*.json, the newest 12) plus those read in the owner's logged-in browser
+    (login_posts.json, recorded from the page's own responses: highest-resolution candidate per image)."""
+    out = {}
     for f in sorted(DATA.glob("item_*.json")):
-        out.append(json.loads(f.read_text(encoding="utf-8")))
-    return sorted(out, key=lambda x: x.get("taken_at") or 0)
+        it = json.loads(f.read_text(encoding="utf-8")); out[it["code"]] = it
+    lf = DATA / "login_posts.json"
+    for p in json.loads(lf.read_text(encoding="utf-8")) if lf.exists() else []:
+        if p["code"] in out or p.get("owner") not in (None, USER):
+            continue
+        car = p.get("car") or []
+        imgs = [{"url": c["img"], "video": c["t"] == 2} for c in car if c.get("img")] or [{"url": p["img"], "video": p["type"] == 2}]
+        out[p["code"]] = {"code": p["code"], "url": f"https://www.instagram.com/p/{p['code']}/", "taken_at": p["at"], "caption": p.get("caption") or "", "images": imgs}
+    return sorted(out.values(), key=lambda x: x.get("taken_at") or 0)
 
 def cmd_list():
     for it in items():
@@ -178,7 +194,7 @@ def upload(url, name):
 def cmd_import(codes):
     done = set(query('*[_type == "product" && defined(igCode)].igCode'))
     nos = [int(n) for n in query('*[_type == "product" && isPlaceholder != true && defined(no)].no') if str(n).isdigit()]
-    nxt = max(nos, default=0) + 1
+    nxt = max(nos, default=0) + 1   # new posts continue the numbering (oldest product first on a fresh import)
     todo = [it for it in items() if (it["code"] in codes if codes else classify(it) == "product")]
     for it in todo:
         if it["code"] in done:
@@ -193,7 +209,7 @@ def cmd_import(codes):
         doc = {
             "_id": f"drafts.product-ig-{it['code']}", "_type": "product",
             "no": f"{nxt:03d}", "name": p["name"], "slug": {"_type": "slug", "current": slug},
-            "sold": False, "description": {"en": p["description"], "id": ""},
+            "sold": p["sold"], "description": {"en": p["description"], "id": ""},
             "image": img(refs[0]), "gallery": [{"_key": f"g{n}", **img(r)} for n, r in enumerate(refs)],
             "tone": "", "isPlaceholder": False, "igUrl": it["url"], "igCode": it["code"],
         }

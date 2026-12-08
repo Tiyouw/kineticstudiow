@@ -28,7 +28,7 @@ const fixProduct = (p: Raw<Product>): Product => ({
 });
 
 export const getProducts = cache(async (): Promise<Product[]> => {
-  const rows = await sanityFetch<Raw<Product>[]>(groq`*[_type == "product" && defined(slug.current) && isPlaceholder != true] | order(no asc) ${PRODUCT}`);
+  const rows = await sanityFetch<Raw<Product>[]>(groq`*[_type == "product" && defined(slug.current) && isPlaceholder != true] | order(no desc) ${PRODUCT}`);
   return rows.map(fixProduct);
 });
 

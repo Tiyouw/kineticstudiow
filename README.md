@@ -50,7 +50,7 @@ The Sanity CLI needs Node 20.19+ / 22 (`npx -y node@22 node_modules/sanity/bin/s
 | `src/lib/whatsapp.ts` | default WhatsApp number and templates (the CMS overrides them) |
 | `src/lib/img.ts` | srcset helper for the WebP brand art in `public/assets/` |
 | `scripts/seed-sanity.ts` | one-time seed of the CMS from `data.ts` (uses `createIfNotExists`) |
-| `scripts/instagram/import_ig.py` | imports product posts from Kinetic's public Instagram as unpublished drafts (`fetch`, `list`, `import`; re-runnable, skips imported posts; names the caption lacks in `titles.json`) |
+| `scripts/instagram/import_ig.py` | imports Instagram product posts as unpublished drafts (`fetch`, `list`, `import`; re-runnable, skips imported posts). Which posts are products, their names (from the artwork) and sold state: `picks.json`. All 62 posts were read on 2026-12-08 (12 logged out, 50 in the owner's logged-in browser) |
 | `scripts/flatten-halftone.py` | removes the halftone dots from the flat brand PNGs (no redraw); then regenerate the WebP twins |
 | `scripts/qa-fatwa.py` | Playwright QA: no price, WA + email links, no halftone, credit once, no placeholders, no console errors (390/1440, EN + ID) |
 | `.github/workflows/sanity-backup.yml` | weekly CMS backup |
@@ -64,6 +64,7 @@ The Sanity CLI needs Node 20.19+ / 22 (`npx -y node@22 node_modules/sanity/bin/s
 1. Fatwa edits in `/studio` and clicks **Publish**.
 2. A Sanity webhook calls `POST /api/revalidate` (secret `SANITY_REVALIDATE_SECRET`), which runs `revalidateTag("sanity")`.
 3. The site shows the change in a few seconds. Without the webhook, pages still refresh every hour.
+4. **Vercel preview deployments show drafts as well** (`VERCEL_ENV=preview` in `src/sanity/client.ts`), so content that needs new code can be reviewed before both go live. Production shows published documents only.
 
 Page copy: each `copy_<page>` document in the CMS mirrors a dictionary in `src/i18n/`. A filled CMS field wins;
 an empty one falls back to the code. **So after editing a string in code, also change (or clear) it in the CMS**,

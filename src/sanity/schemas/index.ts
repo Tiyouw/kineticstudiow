@@ -28,7 +28,7 @@ const img = (name: string, title: string, required = false) =>
 export const product = defineType({
   name: "product", title: "Produk (maskot premade)", type: "document",
   fields: [
-    defineField({ name: "no", title: "Nomor", type: "string", description: "Tiga digit, misalnya 012. Urutan toko mengikuti nomor ini.", validation: (r) => r.required() }),
+    defineField({ name: "no", title: "Nomor", type: "string", description: "Tiga digit, misalnya 021. Nomor terbesar tampil paling depan di toko.", validation: (r) => r.required() }),
     defineField({ name: "name", title: "Nama", type: "string", description: "Ditulis kapital, misalnya BURGER BROS.", validation: (r) => r.required() }),
     defineField({ name: "slug", title: "Alamat halaman", type: "slug", options: { source: "name" }, description: "Klik Generate. Jadi bagian link: /shop/burger-bros", validation: (r) => r.required() }),
     defineField({ name: "sold", title: "Sudah terjual", type: "boolean", initialValue: false }),
