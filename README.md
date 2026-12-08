@@ -134,3 +134,11 @@ Done for `kineticstudiow.com` on 2026-11-19 (steps 1–3 and 5 except the email;
 - The 404 for unknown paths is drawn by JavaScript after load (Next 15 sends the layout in the RSC payload only). Status is still 404 and it is noindex. Revisit when upgrading to Next 16.
 - Vercel Web Analytics ignores headless/bot visits, so automated checks don't show up there.
 - `mix-b` branch / `Kinetic-b` worktree holds the alternative design (Mix B). Keep it.
+
+## Content: Kinetic's own CMS (no Sanity)
+
+- **Admin:** `/admin` (Fatwa only, email + password; noindex). Shop, Work, Klien (with "Cek klien"), Kontak, Journal & Agenda, Akun Threads, Statistik, Teks halaman, Testimoni, Panduan. Every change is a draft until **Terbitkan**, which updates the site within seconds (`revalidateTag("cms")`).
+- **Data:** Cloudflare D1 `kinetic-db` + R2 `kinetic-media` (images: original kept, WebP 480/960/1600, a share JPEG) behind the Worker `cloudflare/kinetic-api` (`kinetic-api.tio-rmx.workers.dev`). Env: `KINETIC_API_URL`, `KINETIC_API_KEY`, `NEXT_PUBLIC_MEDIA_URL`.
+- **Migration:** `python scripts/cms/migrate_sanity.py --fetch DIR` (or `--export FILE`): repeatable, with a count check per type.
+- **Admin account:** set from the vault entry `kinetic-admin` (the password is never stored anywhere else; only its PBKDF2 hash goes to D1).
+- **QA:** a separate `kinetic-db-qa` behind `kinetic-api-qa` (`KINETIC_ENV_FILE=.env.qa.local`); `scripts/qa-parity.py OLD NEW`, `scripts/qa-admin.py BASE`.
