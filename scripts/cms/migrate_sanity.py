@@ -71,19 +71,35 @@ def webp_sizes(raw, w):
         b = io.BytesIO(); t.save(b, "WEBP", quality=82, method=5); out[min(n, w)] = b.getvalue()
     return out
 
+def share_jpg(raw):
+    """A JPEG copy at most 1440 wide: Threads and share cards take JPEG/PNG, not WebP."""
+    from PIL import Image
+    im = Image.open(io.BytesIO(raw))
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA"); bg = Image.new("RGB", im.size, (244, 238, 223)); bg.paste(im, mask=im.split()[-1]); im = bg
+    else:
+        im = im.convert("RGB")
+    im.thumbnail((1440, 14400), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, "JPEG", quality=88, optimize=True); return b.getvalue()
+
 def migrate_images(docs):
     assets = [d for d in docs if d["_type"] == "sanity.imageAsset"]
     have = {r["id"] for r in kapi.q("select id from images")}
+    keys = {o["key"] for o in kapi.listing("img/")}
     done = 0
     for a in assets:
         h, w, hh, ext = asset_id(a["_id"])
         if h in have:
+            if f"img/{h}/j1440.jpg" not in keys:      # images moved before the JPEG copy existed
+                kapi.put(f"img/{h}/j1440.jpg", share_jpg(kapi.get(f"img/{h}/orig.{ext}")), "image/jpeg")
+                print(f"  jpg added: {h[:10]}")
             continue
         raw = urllib.request.urlopen(urllib.request.Request(a["url"], headers={"user-agent": "kinetic-cms/1"}), timeout=120).read()
         kapi.put(f"img/{h}/orig.{ext}", raw, a.get("mimeType") or f"image/{ext}")
         sizes = webp_sizes(raw, w)
         for n, b in sizes.items():
             kapi.put(f"img/{h}/w{n}.webp", b, "image/webp")
+        kapi.put(f"img/{h}/j1440.jpg", share_jpg(raw), "image/jpeg")
         kapi.q("insert or replace into images (id, ext, mime, w, h, bytes, sizes, source, created_at) values (?,?,?,?,?,?,?,?,?)",
                (h, ext, a.get("mimeType") or f"image/{ext}", w, hh, len(raw), json.dumps(sorted(sizes)), a["_id"], a.get("_createdAt") or NOW))
         done += 1
@@ -128,14 +144,14 @@ def check(docs):
     ids = [r["id"] for r in kapi.q("select id, ext from images")]
     exts = {r["id"]: r["ext"] for r in kapi.q("select id, ext from images")}
     missing_orig = [i for i in ids if f"img/{i}/orig.{exts[i]}" not in keys]
-    missing_webp = [i for i in ids if not any(k.startswith(f"img/{i}/w") for k in keys)]
+    missing_webp = [i for i in ids if not any(k.startswith(f"img/{i}/w") for k in keys) or f"img/{i}/j1440.jpg" not in keys]
     bad = 0
     print(f"{'type':<22}{'kind':<11}{'Sanity':>7}{'D1':>6}")
     for k in sorted(want):
         g = got.get(k, 0); mark = "" if g == want[k] else "  <-- MISMATCH"
         bad += bool(mark)
         print(f"{k[0]:<22}{k[1]:<11}{want[k]:>7}{g:>6}{mark}")
-    print(f"R2: {len(ids) - len(missing_orig)}/{len(ids)} originals, {len(ids) - len(missing_webp)}/{len(ids)} with WebP")
+    print(f"R2: {len(ids) - len(missing_orig)}/{len(ids)} originals, {len(ids) - len(missing_webp)}/{len(ids)} with WebP + share JPEG")
     bad += len(missing_orig) + len(missing_webp)
     print("COUNT CHECK:", "OK" if not bad else f"{bad} problem(s)")
     return bad == 0

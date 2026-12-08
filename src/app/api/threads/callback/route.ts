@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const back = (q: string) => NextResponse.redirect(`${SITE_URL}/studio/structure/threads?${q}`);
+const back = (q: string) => NextResponse.redirect(`${SITE_URL}/admin/threads?${q}`);
 
 /** Threads sends the user back here with a one-time code after they approve. */
 export async function GET(req: NextRequest) {

@@ -8,7 +8,6 @@ import { isLocale, localePath, locales, type Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 import { draftMode } from "next/headers";
-import { VisualEditing } from "next-sanity/visual-editing";
 import Nav from "@/components/Nav";
 import WaFloat from "@/components/WaFloat";
 import PageTransition from "@/components/PageTransition";
@@ -83,8 +82,7 @@ export default async function LangLayout({ children, params }: { children: React
         ) : null}
         {draft ? (
           <>
-            {/* Pratinjau in the Studio: refreshes on every edit; the link leaves draft mode */}
-            <VisualEditing />
+            {/* Pratinjau from the admin: drafts are shown; the link leaves draft mode */}
             <a id="draft-exit" href={`/api/draft-mode/disable?to=${localePath(locale)}`}>Keluar pratinjau</a>
           </>
         ) : null}

@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/cms/auth";
 import { getAccounts, isConfigured } from "@/lib/threads";
 
 export const dynamic = "force-dynamic";
 
-/** For the Studio: which Threads accounts are connected. Never the tokens. */
-export async function GET() {
+/** For the admin: which Threads accounts are connected. Never the tokens. */
+export async function GET(req: NextRequest) {
+  if (!(await requireAdmin(req))) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const list = isConfigured() ? await getAccounts().catch(() => []) : [];
   return NextResponse.json(
     {

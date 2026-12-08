@@ -1,26 +1,16 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { createClient } from "next-sanity";
-import { apiVersion, dataset, projectId } from "@/sanity/env";
+import { requireAdmin } from "@/cms/auth";
 import { clickStats, visitorStats } from "@/lib/stats";
 import { accountStats, isConfigured } from "@/lib/threads";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const db = createClient({ projectId, dataset, apiVersion, useCdn: false, perspective: "raw", token: process.env.SANITY_API_WRITE_TOKEN, stega: false });
 const cache = new Map<number, { at: number; data: unknown }>();
 
-/**
- * Numbers for the Studio's Statistik tool. Same proof of membership as /api/threads/action: the Studio first writes
- * a short-lived `statsRequest` doc with the editor's own session, then calls this with its id.
- */
+/** Numbers for the admin's Statistik page (admin session only). */
 export async function GET(req: NextRequest) {
-  const request = req.nextUrl.searchParams.get("request") ?? "";
-  if (!/^statsRequest-[a-zA-Z0-9-]{8,64}$/.test(request)) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  const r = await db.fetch<{ _createdAt: string } | null>(`*[_id == $id && _type == "statsRequest"][0]{_createdAt}`, { id: request });
-  await db.delete(request).catch(() => {});
-  if (!r || Date.now() - new Date(r._createdAt).getTime() > 5 * 60_000) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-
+  if (!(await requireAdmin(req))) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const d = Number(req.nextUrl.searchParams.get("days"));
   const days = d === 30 || d === 90 ? d : 7;
   const hit = cache.get(days);

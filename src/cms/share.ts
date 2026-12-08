@@ -1,4 +1,4 @@
-/** Pure helpers for the Studio's "Bagikan" panel: share links and captions trimmed to each platform's limit. */
+/** Pure helpers for the admin's "Bagikan" panel: share links and captions trimmed to each platform's limit. */
 
 export const X_LIMIT = 280;
 export const X_URL_LEN = 23; // X counts every link as 23 characters
@@ -47,12 +47,4 @@ export function shareLinks(caption: string, url: string, image?: string) {
     whatsapp: `https://wa.me/?text=${q(`${caption.trim()}\n\n${url}`)}`,
     pinterest: `https://pinterest.com/pin/create/button/?url=${q(url)}${image ? `&media=${q(image)}` : ""}&description=${q(trimTo(caption, 500))}`,
   };
-}
-
-/** A Sanity image reference (image-<hash>-<w>x<h>-<ext>) as a CDN URL, JPG at `w` wide; `download` makes it save as that file name. */
-export function imageUrl(ref: string | undefined, projectId: string, dataset: string, w = 1440, download?: string) {
-  const m = ref?.match(/^image-([a-f0-9]+)-(\d+x\d+)-(\w+)$/);
-  if (!m) return undefined;
-  const base = `https://cdn.sanity.io/images/${projectId}/${dataset}/${m[1]}-${m[2]}.${m[3]}?w=${w}&fit=max&fm=jpg&q=90`;
-  return download === undefined ? base : `${base}&dl=${q(download)}`;
 }

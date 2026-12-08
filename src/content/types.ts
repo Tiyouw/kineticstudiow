@@ -2,6 +2,9 @@ import type { L10n } from "@/lib/i18n";
 
 /** Shapes of the editable content. A CMS (planned) will return these same types. */
 
+/** A text in both languages (loose: either may be empty). */
+export type L10nLike = { en: string; id: string };
+
 export type ArtTone = "" | "art-ink" | "art-red";
 
 export interface Product {
