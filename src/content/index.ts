@@ -92,9 +92,15 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 type L10nLike = { en: string; id: string };
 
+/** The six marks scripts/seed-sanity.ts once put in the CMS (Burger Bros, Kopi Tua, Rusty Garage, slice haven,
+ *  Fixie Jember, Toko Lama): made-up names, shown on the old site under "Placeholder logos". Any mark added in
+ *  /studio, with or without a logo, shows; the strip appears again as soon as there is one. */
+const SEED_MARKS = ["clientMark-1", "clientMark-2", "clientMark-3", "clientMark-4", "clientMark-5", "clientMark-6"];
+
 export const getClientMarks = cache(async (): Promise<ClientMark[]> => {
   const rows = await sanityFetch<(ClientMark & { logo: string | null })[]>(
-    groq`*[_type == "clientMark" && defined(logo.asset)] | order(order asc) { name, "variant": coalesce(variant, 1), "logo": logo.asset->url }`,
+    groq`*[_type == "clientMark" && !(_id in $seed)] | order(order asc) { name, "variant": coalesce(variant, 1), "logo": logo.asset->url }`,
+    { seed: SEED_MARKS },
   );
   return rows.map((m) => ({ ...m, logo: m.logo ?? undefined }));
 });
