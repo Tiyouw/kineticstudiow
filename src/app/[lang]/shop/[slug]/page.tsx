@@ -7,7 +7,6 @@ import { href, locales, productHref, type Locale } from "@/lib/i18n";
 import { fill } from "@/i18n/pages/product";
 import { getProduct, getProducts, getCopy, getWaLinks } from "@/content";
 import Ticket from "@/components/Ticket";
-import Bubble from "@/components/Bubble";
 import CtaBand from "@/components/CtaBand";
 import Footer from "@/components/Footer";
 import { ArrowIcon, CheckIcon, MailIcon, WaIcon } from "@/components/Icons";
@@ -61,7 +60,6 @@ export default async function ProductPage({ params }: Props) {
   const views: View[] = (p.gallery.length ? p.gallery : [p.image]).map((src, i) => ({
     src,
     tone: i === 0 ? p.tone : "",
-    label: `${t.view} ${i + 1}`,
     alt: fill(t.imgAlt, { name, n: i + 1 }),
     aria: fill(t.showView, { n: i + 1 }),
   }));
@@ -93,7 +91,7 @@ export default async function ProductPage({ params }: Props) {
 
         <section id="product" className={p.sold ? "is-sold" : undefined}>
           <div className="wrap">
-            <Gallery views={views} no={p.no} aria={t.galleryAria} stamp={p.sold ? c.product.sold : undefined} />
+            <Gallery locale={locale} views={views} no={p.no} aria={t.galleryAria} stamp={p.sold ? c.product.sold : undefined} />
             <div id="pinfo">
               <div className="tk-band"><span>{t.bandL}</span><span>{t.bandR}</span></div>
               <div id="pinfo-body">
@@ -110,9 +108,7 @@ export default async function ProductPage({ params }: Props) {
                     <p>{t.soldNote}</p>
                     <Link className="link" href={href(locale, "custom")}>{t.soldCta} <ArrowIcon /></Link>
                   </div>
-                ) : (
-                  <Bubble text={w.text("order", locale, wa)} head={t.orderMsg} to={c.bubble.to} meta={c.bubble.meta} />
-                )}
+                ) : null}
               </div>
               <div className="tk-stub"><span className="tk-admit">{c.product.admit}</span><span className="tk-seat">{c.product.seat}<b>{p.no}</b></span></div>
             </div>

@@ -7,19 +7,19 @@ import type { Locale } from "@/lib/i18n";
 
 export type Slide = { src: string; alt: string; tone?: string };
 
-const T = {
+export const T = {
   en: { region: "Project images", prev: "Previous image", next: "Next image", zoom: "Enlarge image", thumbs: "Choose an image",
         close: "Close", zoomIn: "Zoom in", zoomOut: "Zoom out", of: (i: number, n: number) => `Image ${i} of ${n}`, hint: "Scroll or pinch to zoom, drag to move" },
   id: { region: "Gambar project", prev: "Gambar sebelumnya", next: "Gambar berikutnya", zoom: "Perbesar gambar", thumbs: "Pilih gambar",
         close: "Tutup", zoomIn: "Perbesar", zoomOut: "Perkecil", of: (i: number, n: number) => `Gambar ${i} dari ${n}`, hint: "Scroll atau cubit untuk zoom, geser untuk memindah" },
 };
 
-const Arrow = ({ dir }: { dir: "l" | "r" }) => (
+export const Arrow = ({ dir }: { dir: "l" | "r" }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {dir === "l" ? <path d="M15 5l-7 7 7 7" /> : <path d="M9 5l7 7-7 7" />}
   </svg>
 );
-const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * A project's images: one at a time, slid by arrows, keyboard, touch swipe (native scroll snap) or the thumbnails.
@@ -117,7 +117,7 @@ export default function Gallery({ slides, locale, variant }: { slides: Slide[]; 
 
 const MAX = 5;
 
-function Lightbox({ slides, start, t, onClose }: { slides: Slide[]; start: number; t: (typeof T)["en"]; onClose: (idx: number) => void }) {
+export function Lightbox({ slides, start, t, onClose }: { slides: Slide[]; start: number; t: (typeof T)["en"]; onClose: (idx: number) => void }) {
   const [i, setI] = useState(start);
   const [scale, setScale] = useState(1);
   const root = useRef<HTMLDivElement>(null);

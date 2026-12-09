@@ -22,3 +22,13 @@
 #p-price .p-alt{display:block;margin-top:4px;font-weight:600;font-size:15px;color:var(--ink-2)}
 #p-price b + .was-l{margin-left:0}
 #p-desc{margin:14px 0 0;white-space:pre-line;line-height:1.55;color:var(--ink)}
+
+/* the views slide (scroll snap) instead of crossfading; a click opens the lightbox */
+#pm .pm-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
+#pm .pm-track::-webkit-scrollbar{display:none}
+#pm .pm-layer{position:relative;inset:auto;flex:0 0 100%;min-width:0;opacity:1;scroll-snap-align:start;scroll-snap-stop:always}
+#pm .pm-zoom{position:relative;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+#pm .pm-zoom:focus-visible{outline:3px solid var(--red);outline-offset:-8px}
+#pm .pm-zoom img{user-select:none;-webkit-user-drag:none}
+#pm .stamp{pointer-events:none}
+#thumbs .thumb{padding:6px}
