@@ -14,5 +14,5 @@ export default async function AdminPage({ params }: { params: Promise<{ tab?: st
   const tab = (await params).tab?.[0];
   // page texts in code: the defaults the Teks halaman editor shows under each field
   const dicts = Object.fromEntries(Object.entries(DICTS).map(([k, d]) => [k, { en: d.en, id: d.id }]));
-  return <AdminApp csrf={s.csrf} email={s.email} initialTab={tab && TABS.includes(tab) ? tab : "shop"} dicts={dicts} copyTitles={COPY_TITLES} />;
+  return <AdminApp csrf={s.csrf} initialTab={tab && TABS.includes(tab) ? tab : "shop"} dicts={dicts} copyTitles={COPY_TITLES} />;
 }

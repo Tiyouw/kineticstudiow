@@ -3,12 +3,12 @@ import { login } from "@/cms/auth";
 
 export const dynamic = "force-dynamic";
 
-/** Email + password from the login form. Same-origin only. */
+/** The password from the login form (one admin, no email). Same-origin only. */
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
   if (origin && new URL(origin).host !== req.nextUrl.host) return NextResponse.json({ message: "Permintaan ditolak." }, { status: 403 });
-  const { email, password } = (await req.json().catch(() => ({}))) as { email?: string; password?: string };
-  if (!email || !password) return NextResponse.json({ message: "Isi email dan password." }, { status: 400 });
-  const r = await login(email, password);
+  const { password } = (await req.json().catch(() => ({}))) as { password?: unknown };
+  if (typeof password !== "string" || !password || password.length > 200) return NextResponse.json({ message: "Isi password." }, { status: 400 });
+  const r = await login(password);
   return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ message: r.error }, { status: 401 });
 }

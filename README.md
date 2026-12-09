@@ -137,8 +137,8 @@ Done for `kineticstudiow.com` on 2026-11-19 (steps 1–3 and 5 except the email;
 
 ## Content: Kinetic's own CMS (no Sanity)
 
-- **Admin:** `/admin` (Fatwa only, email + password; noindex). Shop, Work, Klien (with "Cek klien"), Kontak, Journal & Agenda, Akun Threads, Statistik, Teks halaman, Testimoni, Panduan. Every change is a draft until **Terbitkan**, which updates the site within seconds (`revalidateTag("cms")`).
+- **Admin:** `/admin` (one admin, Fatwa: password only, like the Jagad and FOBA admins; noindex). Shop, Work, Klien (with "Cek klien"), Kontak, Journal & Agenda, Akun Threads, Statistik, Teks halaman, Testimoni, Panduan. Every change is a draft until **Terbitkan**, which updates the site within seconds (`revalidateTag("cms")`).
 - **Data:** Cloudflare D1 `kinetic-db` + R2 `kinetic-media` (images: original kept, WebP 480/960/1600, a share JPEG) behind the Worker `cloudflare/kinetic-api` (`kinetic-api.tio-rmx.workers.dev`). Env: `KINETIC_API_URL`, `KINETIC_API_KEY`, `NEXT_PUBLIC_MEDIA_URL`.
 - **Migration:** `python scripts/cms/migrate_sanity.py --fetch DIR` (or `--export FILE`): repeatable, with a count check per type.
-- **Admin account:** set from the vault entry `kinetic-admin` (the password is never stored anywhere else; only its PBKDF2 hash goes to D1).
+- **Admin password:** only in the vault entry `kinetic-admin` ("Username and password"; only `PASSWORD` is read). Set or change it with `enowx creds use kinetic-admin -- python scripts/cms/set_admin_password.py`: uploads the PBKDF2 hash, signs every device out. Rate limit: 5 wrong passwords from one IP lock that IP for 15 minutes; 20 from anywhere lock the login for 15 minutes. Sessions: HttpOnly cookie, 30 days, CSRF header on writes.
 - **QA:** a separate `kinetic-db-qa` behind `kinetic-api-qa` (`KINETIC_ENV_FILE=.env.qa.local`); `scripts/qa-parity.py OLD NEW`, `scripts/qa-admin.py BASE`.

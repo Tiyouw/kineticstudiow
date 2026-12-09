@@ -23,7 +23,7 @@ const nameOf = (r: Row) => {
 
 export type Edit = { kind: Kind | "client"; id: string; isNew?: boolean; doc?: Doc } | null;
 
-export default function AdminApp({ csrf, email, initialTab, dicts, copyTitles }: { csrf: string; email: string; initialTab: string; dicts: Ctx["dicts"]; copyTitles: Record<string, string> }) {
+export default function AdminApp({ csrf, initialTab, dicts, copyTitles }: { csrf: string; initialTab: string; dicts: Ctx["dicts"]; copyTitles: Record<string, string> }) {
   const [tab, setTab] = useState(initialTab);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [threads, setThreads] = useState<Ctx["threads"]>({ configured: false, accounts: [] });
@@ -130,7 +130,7 @@ export default function AdminApp({ csrf, email, initialTab, dicts, copyTitles }:
           <button type="button" onClick={() => go("testimonials")}><I n="quote" /><span><b>Testimoni</b><span className="s">Kutipan klien</span></span></button>
           <button type="button" onClick={() => go("guide")}><I n="help" /><span><b>Panduan</b><span className="s">Cara pakai admin ini</span></span></button>
           <a href="/api/draft-mode/enable?to=/" target="_blank" rel="noopener"><I n="eye" /><span><b>Pratinjau website</b><span className="s">Website dengan perubahan yang belum terbit</span></span></a>
-          <button type="button" onClick={logout}><I n="out" /><span><b>Keluar</b><span className="s">{email}</span></span></button>
+          <button type="button" onClick={logout}><I n="out" /><span><b>Keluar</b><span className="s">Keluar dari perangkat ini</span></span></button>
         </div>
       </>
     );

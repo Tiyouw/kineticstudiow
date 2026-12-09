@@ -2,7 +2,7 @@
 
     python scripts/qa-admin.py BASE [--out DIR]
 
-Reads QA_ADMIN_EMAIL / QA_ADMIN_PASSWORD from .env.qa.local. Checks the auth gate, then at 390 and 1440 the flows:
+Reads QA_ADMIN_PASSWORD from .env.qa.local (password-only login, one admin). Checks the auth gate, then at 390 and 1440 the flows:
 add an illustration with a photo (a >4.5 MB JPEG, uploaded straight to R2), reorder, hide/show, check/edit a client,
 a Journal post, a page text, the contact email, and that each publish is live on the public site within a minute.
 Bundled Playwright Chromium only.
@@ -17,9 +17,24 @@ BASE = args[0].rstrip("/")
 OUT = Path(args[args.index("--out") + 1]) if "--out" in args else ROOT / "qa-admin"
 OUT.mkdir(parents=True, exist_ok=True)
 env = (ROOT / ".env.qa.local").read_text(encoding="utf-8")
-EMAIL = re.search(r'^QA_ADMIN_EMAIL="(.*)"', env, re.M).group(1)
 PW = re.search(r'^QA_ADMIN_PASSWORD="(.*)"', env, re.M).group(1)
 assert "kinetic-api-qa" in env, "QA must run on the QA database"
+
+# start clean: no test product left by an earlier (failed) run, no sessions or login locks
+os.environ["KINETIC_ENV_FILE"] = str(ROOT / ".env.qa.local")
+sys.path.insert(0, str(ROOT / "scripts" / "cms"))
+import kapi  # noqa: E402
+_left = [r["id"] for r in kapi.q("select id from docs where type = 'product' and (coalesce(data,'') like '%QA TEST ILLUSTRATION%' or coalesce(draft,'') like '%QA TEST ILLUSTRATION%')", ())]
+for _id in _left:
+    kapi.q("delete from docs where id = ?", (_id,))
+    for _col in ("data", "draft"):
+        kapi.q(f"update docs set {_col} = (select json_set({_col}, '$.ids', json((select json_group_array(value) from json_each({_col}, '$.ids') where value <> ?)))) where id = 'order-product' and {_col} is not null", (_id,))
+# promo docs of products that no longer exist, and an unpublished order change left by an aborted run
+kapi.q("delete from docs where id like 'promo-product-%' and substr(id, 7) not in (select id from docs where type = 'product')", ())
+kapi.q("update docs set draft = null where id = 'order-product'", ())
+kapi.q("delete from sessions", ())
+kapi.q("delete from login_fails", ())
+print(f"QA DB: removed {len(_left)} leftover test product(s); sessions and login locks cleared", flush=True)
 
 results = []
 def check(name, ok, detail=""):
@@ -65,7 +80,7 @@ st, _, _ = http("/api/stats")
 check("gate: statistics refused without a session (401)", st == 401, str(st))
 st, _, _ = http("/api/threads/status")
 check("gate: Threads status refused without a session (401)", st == 401, str(st))
-st, body, _ = http("/api/admin/login", "POST", {"email": EMAIL, "password": "wrong-password"})
+st, body, _ = http("/api/admin/login", "POST", {"password": "wrong-password"})
 check("gate: wrong password refused", st == 401 and "salah" in body, str(st))
 st, _, url = http("/studio")
 check("/studio leads to the admin", url.endswith("/admin/login"), url)
@@ -85,8 +100,11 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" and "favicon" not in m.text else None)
         page.goto(BASE + "/admin", wait_until="load")
-        page.get_by_label("Email").fill(EMAIL)
-        page.get_by_label("Password").fill(PW)
+        check("login page has no email field", page.locator("input[type=email]").count() == 0)
+        page.get_by_label("Password", exact=True).fill(PW)
+        page.get_by_label("Lihat password").check()
+        check("'Lihat password' shows the password", page.get_by_label("Password", exact=True).get_attribute("type") == "text")
+        page.get_by_label("Lihat password").uncheck()
         page.get_by_role("button", name="Masuk").click()
         page.wait_for_url(re.compile(r"/admin$"), timeout=30000)
         expect(page.get_by_text("Kinetic Admin").first).to_be_visible()
@@ -121,10 +139,10 @@ with sync_playwright() as p:
     secs = site_has("/shop/qa-test-illustration", "QA TEST ILLUSTRATION")
     check("publish → its page /shop/qa-test-illustration is live", secs is not None, f"{secs}s")
 
-    # reorder: move it down one place
+    # reorder: move it up one place (a new item is added last)
     row = page.locator(".row", has_text="QA TEST ILLUSTRATION").first
-    row.get_by_role("button", name=re.compile("Turunkan")).click()
-    expect(page.locator("#top").get_by_text(re.compile("1 perubahan"))).to_be_visible(timeout=20000)
+    row.get_by_role("button", name=re.compile("Naikkan")).click()
+    expect(page.locator("#top").get_by_text(re.compile(r"^1 (perubahan )?belum terbit"))).to_be_visible(timeout=20000)
     check("390: reorder is one pending change", True)
     publish(page)
     def order():
@@ -211,18 +229,19 @@ with sync_playwright() as p:
     page.get_by_role("button", name=re.compile("Teks halaman")).click()
     page.get_by_role("button", name="Beranda").click()
     page.get_by_role("radio", name="English").click()
-    page.get_by_label("Shop Title", exact=True).fill("QA Premade Shelf")
+    RUN = time.strftime("%H%M%S")  # a value new on every run, so there is always a change to publish
+    page.get_by_label("Shop Title", exact=True).fill(f"QA Premade Shelf {RUN}")
     page.get_by_role("button", name="Simpan teks").click()
     publish(page)
-    secs = site_has("/", "QA Premade Shelf")
+    secs = site_has("/", f"QA Premade Shelf {RUN}")
     check("Teks halaman: edited EN text is live within a minute", secs is not None, f"{secs}s")
 
     # contact email
     page.locator("#tabs").get_by_role("button", name="Kontak").click()
-    page.get_by_label("Email").fill("qa-mailbox@kineticstudiow.com")
+    page.get_by_label("Email").fill(f"qa-mailbox-{RUN}@kineticstudiow.com")
     page.get_by_role("button", name="Simpan kontak").click()
     publish(page)
-    secs = site_has("/about", "qa-mailbox@kineticstudiow.com")
+    secs = site_has("/about", f"qa-mailbox-{RUN}@kineticstudiow.com")
     check("Kontak: new email is live within a minute", secs is not None, f"{secs}s")
 
     # statistics and Threads pages open
@@ -247,7 +266,7 @@ with sync_playwright() as p:
 # lockout last: it locks this IP for 15 minutes
 locked = False
 for i in range(6):
-    st, body, _ = http("/api/admin/login", "POST", {"email": "nobody@kinetic.test", "password": f"x{i}"})
+    st, body, _ = http("/api/admin/login", "POST", {"password": f"x{i}"})
     if "Terlalu banyak" in body:
         locked = True
         break

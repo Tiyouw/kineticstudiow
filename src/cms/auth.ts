@@ -1,7 +1,8 @@
 /**
- * Admin login (Fatwa only): email + password, PBKDF2-hashed in D1. A session is a random cookie whose SHA-256 is
+ * Admin login (one admin, Fatwa): password only, like the Jagad and FOBA admins. PBKDF2-hashed in D1 (users row "admin"). A session is a random cookie whose SHA-256 is
  * stored (the cookie itself never is), valid 30 days, with a CSRF token every write must echo in `x-csrf`.
- * Five wrong tries per email or per IP lock that key for 15 minutes.
+ * Five wrong passwords from one IP lock that IP for 15 minutes; 20 in a row from anywhere lock the login for 15 minutes.
+ * The plain password lives only in the enowX vault ("kinetic-admin"); scripts/cms/set_admin_password.py uploads its hash.
  */
 import { createHash, pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
@@ -12,6 +13,9 @@ const DAYS = 30;
 const ITER = 210_000;
 const MAX_FAILS = 5;
 const LOCK_MIN = 15;
+const MAX_FAILS_ALL = 20;
+/** The one admin account's key in users/sessions. */
+export const ADMIN = "admin";
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -37,27 +41,31 @@ async function locked(key: string) {
   return !!r?.until && r.until > new Date().toISOString();
 }
 
-async function fail(key: string) {
+async function fail(key: string, max = MAX_FAILS) {
   const until = new Date(Date.now() + LOCK_MIN * 60_000).toISOString();
+  // a lock that ran out starts a fresh count
   await sql(
-    "insert into login_fails (key, n, until) values (?, 1, null) on conflict(key) do update set n = n + 1, until = case when n + 1 >= ? then ? else until end",
-    [key, MAX_FAILS, until],
+    "insert into login_fails (key, n, until) values (?, 1, null) on conflict(key) do update set " +
+      "n = case when until is not null and until <= ? then 1 else n + 1 end, " +
+      "until = case when until is not null and until <= ? then null when n + 1 >= ? then ? else until end",
+    [key, new Date().toISOString(), new Date().toISOString(), max, until],
   );
 }
 
 export type LoginResult = { ok: true } | { ok: false; error: string };
 
-export async function login(emailIn: string, password: string): Promise<LoginResult> {
-  const email = emailIn.trim().toLowerCase();
+export async function login(password: string): Promise<LoginResult> {
+  const email = ADMIN;
   const ip = await clientIp();
-  const keys = [`email:${email}`, `ip:${ip}`];
-  for (const k of keys) if (await locked(k)) return { ok: false, error: `Terlalu banyak percobaan. Coba lagi dalam ${LOCK_MIN} menit.` };
+  const ipKey = `ip:${ip}`, allKey = "all";
+  for (const k of [ipKey, allKey]) if (await locked(k)) return { ok: false, error: `Terlalu banyak percobaan. Coba lagi dalam ${LOCK_MIN} menit.` };
   const [u] = await sql<{ pass_hash: string }>("select pass_hash from users where email = ?", [email]);
   if (!u || !checkPassword(password, u.pass_hash)) {
-    for (const k of keys) await fail(k);
-    return { ok: false, error: "Email atau password salah." };
+    await fail(ipKey);
+    await fail(allKey, MAX_FAILS_ALL);
+    return { ok: false, error: "Password salah." };
   }
-  for (const k of keys) await sql("delete from login_fails where key = ?", [k]);
+  for (const k of [ipKey, allKey]) await sql("delete from login_fails where key = ?", [k]);
   const token = randomBytes(32).toString("base64url");
   const csrf = randomBytes(18).toString("base64url");
   const expires = new Date(Date.now() + DAYS * 86_400_000);
@@ -92,10 +100,11 @@ export async function requireAdmin(req: Request): Promise<Session | null> {
   return s;
 }
 
-/** Sets (or replaces) the admin account. Used by scripts/cms/set-admin.ts, never by a web request. */
-export async function setUser(email: string, passHash: string) {
+/** Sets (or replaces) the one admin's password hash and signs every device out. Mirrors scripts/cms/set_admin_password.py. */
+export async function setAdminHash(passHash: string) {
   await sql("insert into users (email, pass_hash, created_at) values (?, ?, ?) on conflict(email) do update set pass_hash = excluded.pass_hash", [
-    email.trim().toLowerCase(), passHash, new Date().toISOString(),
+    ADMIN, passHash, new Date().toISOString(),
   ]);
-  await sql("delete from sessions where email = ?", [email.trim().toLowerCase()]);
+  await sql("delete from users where email <> ?", [ADMIN]);
+  await sql("delete from sessions", []);
 }
