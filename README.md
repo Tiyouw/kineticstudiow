@@ -1,7 +1,9 @@
 # Kinetic Studiow — website
 
-Portfolio + premade-mascot shop for **Kinetic Studiow** (Fatwa, retro cartoon mascot illustrator, Jember).
-Built by **tiyoouw** (Tiyo). Orders go to WhatsApp with prefilled messages; there is no checkout.
+Portfolio + premade-mascot showcase for **Kinetic Studiow** (Fatwa, retro cartoon mascot illustrator, Jember).
+Built by **tiyoouw** (Tiyo). **Showcase only:** no cart, no checkout and no prices anywhere (pages, JSON-LD, OG, CMS output).
+A product page has "Ask via WhatsApp" (prefilled message naming the product) and "Email" (mailto with the subject filled in).
+CMS texts that name a price fall back to the code's text (`hasPrice` in `src/sanity/copy.ts`).
 
 - Live: https://www.kineticstudiow.com (the apex `kineticstudiow.com` redirects to `www`). The old
   `kineticstudiow.my.id` and `www.kineticstudiow.my.id` 308-redirect to `https://www.kineticstudiow.com`, keeping the path
@@ -48,6 +50,10 @@ The Sanity CLI needs Node 20.19+ / 22 (`npx -y node@22 node_modules/sanity/bin/s
 | `src/lib/whatsapp.ts` | default WhatsApp number and templates (the CMS overrides them) |
 | `src/lib/img.ts` | srcset helper for the WebP brand art in `public/assets/` |
 | `scripts/seed-sanity.ts` | one-time seed of the CMS from `data.ts` (uses `createIfNotExists`) |
+| `scripts/instagram/import_ig.py` | imports Instagram product posts as unpublished drafts (`fetch`, `list`, `import`; re-runnable, skips imported posts). Which posts are products, their names (from the artwork) and sold state: `picks.json`. All 62 posts were read on 2026-12-08 (12 logged out, 50 in the owner's logged-in browser) |
+| `scripts/instagram/import_clients.py` | puts the clients named in Kinetic's Instagram posts (`clients.json`: name, source posts, where the name was read) into Sanity as name-only 'Logo klien' drafts marked *Belum dikonfirmasi*. Fatwa publishes the right ones and deletes the rest; drafts show on previews only |
+| `scripts/flatten-halftone.py` | removes the halftone dots from the flat brand PNGs (no redraw); then regenerate the WebP twins |
+| `scripts/qa-fatwa.py` | Playwright QA: no price, WA + email links, no halftone, credit once, no placeholders, no console errors (390/1440, EN + ID) |
 | `.github/workflows/sanity-backup.yml` | weekly CMS backup |
 | `.github/workflows/schedule.yml` | every 15 min: scheduled Journal posts go live + to Threads (calls `/api/schedule`) |
 | `src/sanity/stats/Stats.tsx`, `src/app/api/stats/` | Studio "Statistik" tool: visitors (Cloudflare Web Analytics), WhatsApp/email clicks, Threads insights |
@@ -59,6 +65,7 @@ The Sanity CLI needs Node 20.19+ / 22 (`npx -y node@22 node_modules/sanity/bin/s
 1. Fatwa edits in `/studio` and clicks **Publish**.
 2. A Sanity webhook calls `POST /api/revalidate` (secret `SANITY_REVALIDATE_SECRET`), which runs `revalidateTag("sanity")`.
 3. The site shows the change in a few seconds. Without the webhook, pages still refresh every hour.
+4. **Vercel preview deployments show drafts as well** (`VERCEL_ENV=preview` in `src/sanity/client.ts`), so content that needs new code can be reviewed before both go live. Production shows published documents only.
 
 Page copy: each `copy_<page>` document in the CMS mirrors a dictionary in `src/i18n/`. A filled CMS field wins;
 an empty one falls back to the code. **So after editing a string in code, also change (or clear) it in the CMS**,

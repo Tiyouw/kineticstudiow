@@ -8,9 +8,8 @@ export interface Product {
   no: string; // "012"
   slug: string; // "burger-bros"
   name: string; // "BURGER BROS"
-  priceIdr: number;
-  priceUsd: number;
-  wasIdr?: number; // strike-through original price
+  /** Showcase only: the site never shows a price. Buyers ask on WhatsApp or by email. */
+  description: L10n;
   sold: boolean;
   image: string; // /assets/...
   gallery: string[];

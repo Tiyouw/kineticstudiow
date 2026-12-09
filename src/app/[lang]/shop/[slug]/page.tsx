@@ -5,12 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { href, locales, productHref, type Locale } from "@/lib/i18n";
 import { fill } from "@/i18n/pages/product";
-import { prices, getProduct, getProducts, getCopy, getWaLinks } from "@/content";
+import { getProduct, getProducts, getCopy, getWaLinks } from "@/content";
 import Ticket from "@/components/Ticket";
 import Bubble from "@/components/Bubble";
 import CtaBand from "@/components/CtaBand";
 import Footer from "@/components/Footer";
-import { ArrowIcon, CheckIcon, WaIcon } from "@/components/Icons";
+import { ArrowIcon, CheckIcon, MailIcon, WaIcon } from "@/components/Icons";
 import Gallery, { type View } from "@/components/shop/Gallery";
 
 type Props = { params: Promise<{ lang: Locale; slug: string }> };
@@ -50,9 +50,8 @@ export default async function ProductPage({ params }: Props) {
   const t = (await getCopy("product", locale));
   const all = await getProducts();
   const name = titleCase(p.name);
-  const pr = prices(p, locale);
-  const price = pr.main;
-  const wa = { no: p.no, name: p.name, price };
+  const wa = { no: p.no, name: p.name };
+  const desc = (p.description[locale] || p.description.en || p.description.id).trim();
 
   // the next three other products, wrapping around the list, available ones first
   const start = all.findIndex((x) => x.no === p.no);
@@ -72,18 +71,11 @@ export default async function ProductPage({ params }: Props) {
     "@type": "Product",
     name: `#${p.no} ${name}`,
     sku: p.no,
-    image: [p.image, ...p.gallery].map((src) => SITE_URL + src),
-    description: fill(p.sold ? t.soldOnce : t.once, { name }),
+    image: [p.image, ...p.gallery].map((src) => (src.startsWith("http") ? src : SITE_URL + src)),
+    description: desc || fill(p.sold ? t.soldOnce : t.once, { name }),
+    url: SITE_URL + productHref(locale, p.slug),
     brand: { "@type": "Brand", name: "Kinetic Studiow" },
-    offers: {
-      "@type": "Offer",
-      url: SITE_URL + productHref(locale, p.slug),
-      // English pages are for buyers abroad: USD there, rupiah on the Indonesian pages
-      priceCurrency: locale === "en" && p.priceUsd ? "USD" : "IDR",
-      price: locale === "en" && p.priceUsd ? p.priceUsd : p.priceIdr,
-      availability: p.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
-      seller: { "@id": `${SITE_URL}/#studio` },
-    },
+    // showcase only: no offer and no price, enquiries go to WhatsApp or email
   };
 
   return (
@@ -101,25 +93,17 @@ export default async function ProductPage({ params }: Props) {
 
         <section id="product" className={p.sold ? "is-sold" : undefined}>
           <div className="wrap">
-            <Gallery views={views} no={p.no} aria={t.galleryAria} ph={p.isPlaceholder ? c.product.placeholder : undefined} stamp={p.sold ? c.product.sold : undefined} />
+            <Gallery views={views} no={p.no} aria={t.galleryAria} stamp={p.sold ? c.product.sold : undefined} />
             <div id="pinfo">
               <div className="tk-band"><span>{t.bandL}</span><span>{t.bandR}</span></div>
               <div id="pinfo-body">
                 <span id="p-no" className="hx" style={d(".6s")}>#{p.no}</span>
                 <h1 id="p-name" className="disp rough hx" style={d(".68s")}>{name}</h1>
                 <p id="p-status" className="tk-status hx" style={d(".76s")}>{p.sold ? c.product.sold : c.product.available}</p>
-                <p id="p-price" className="hx" style={d(".84s")}>
-                  <b>{price}</b>
-                  {pr.was && !p.sold ? <><span className="was-l">{t.was}</span><span className="was">{pr.was}<i /></span></> : null}
-                  {pr.alt ? <span className="p-alt">{pr.alt}</span> : null}
-                </p>
+                {desc ? <p id="p-desc" className="hx" style={d(".84s")}>{desc}</p> : null}
                 <div id="p-actions" className="hx" style={d(".95s")}>
-                  {p.sold ? (
-                    <span className="btn tk-gone" aria-disabled="true">{c.product.gone}</span>
-                  ) : (
-                    <a className="btn btn-red" data-track="order" data-slug={p.slug} href={w.href("order", locale, wa)} target="_blank" rel="noopener"><WaIcon /> {c.product.order}</a>
-                  )}
-                  <a className="btn btn-line" data-track="ask" data-slug={p.slug} href={w.href("ask", locale, wa)} target="_blank" rel="noopener">{t.ask}</a>
+                  <a className="btn btn-red" data-track="order" data-slug={p.slug} href={w.href(p.sold ? "ask" : "order", locale, wa)} target="_blank" rel="noopener"><WaIcon /> {c.product.askWa}</a>
+                  <a className="btn btn-line" data-track="email" data-slug={p.slug} href={w.mail(p.sold ? "ask" : "order", locale, wa)}><MailIcon /> {c.product.email}</a>
                 </div>
                 {p.sold ? (
                   <div id="p-sold" className="hx" style={d("1.05s")}>
