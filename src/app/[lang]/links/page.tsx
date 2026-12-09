@@ -8,6 +8,7 @@ import { getCopy, getLinks } from "@/content";
 import { img } from "@/lib/img";
 import Footer from "@/components/Footer";
 import LangSwitch from "@/components/LangSwitch";
+import CreditPill from "@/components/CreditPill";
 import { ArrowIcon, BehanceIcon, InstagramIcon, MailIcon, PinterestIcon, ThreadsIcon, TiktokIcon, WaIcon } from "@/components/Icons";
 
 type Props = { params: Promise<{ lang: Locale }> };
@@ -93,6 +94,7 @@ export default async function LinksPage({ params }: Props) {
         </div>
       </main>
       <Footer locale={locale} c={c} current="links" />
+      <CreditPill by={c.footer.websiteBy} />
     </>
   );
 }

@@ -29,3 +29,18 @@
   .lk-btn{min-height:72px}
 }
 @media (prefers-reduced-motion:reduce){ .lk-btn{transition:none} }
+
+/* tiyoouw credit pill, /links only (components/CreditPill.tsx): bottom centre, quiet, tucks away on scroll */
+#cr-pill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px 0 11px;border-radius:999px;background:rgba(251,245,232,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid rgba(28,60,109,.35);box-shadow:0 2px 10px rgba(19,43,80,.12);font:500 13px/1 var(--text);color:var(--ink-2);white-space:nowrap;text-decoration:none;transform:translate(-50%,0);opacity:1;transition:transform .45s var(--ease),opacity .3s ease,border-color .15s}
+#cr-pill b{color:var(--ink);font-weight:700;transition:color .15s}
+#cr-pill tiyoouw-mark{display:inline-block;flex:none;width:20px;color:var(--ink)}
+#cr-pill:hover,#cr-pill:focus-visible{border-color:var(--ink)}
+#cr-pill:hover b,#cr-pill:focus-visible b{color:var(--red)}
+#cr-pill:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#cr-pill.tuck{transform:translate(-50%,calc(100% + 24px));opacity:0;pointer-events:none}
+#cr-pill.gone{transform:translate(-50%,12px);opacity:0;pointer-events:none;visibility:hidden;transition:transform .45s var(--ease),opacity .3s ease,visibility 0s .3s}
+/* room under the list so the last button can always sit above the pill */
+#links{padding-bottom:96px}
+@media (min-width:900px){#cr-pill{height:46px;gap:11px;padding:0 20px 0 13px;bottom:22px;font-size:15px}#cr-pill tiyoouw-mark{width:24px}}
+@media (min-width:1024px){#links{padding-bottom:120px}}
+@media (prefers-reduced-motion:reduce){#cr-pill,#cr-pill.tuck,#cr-pill.gone{transform:translate(-50%,0);transition:opacity .2s linear,visibility 0s}}
