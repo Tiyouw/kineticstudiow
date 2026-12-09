@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin, type Session } from "./auth";
 
 /** Types the admin edits. Anything else (secrets.*, statistics, questionnaire) is never sent to the browser. */
-export const ADMIN_TYPES = ["product", "project", "clientMark", "settings", "testimonial", "post", "agendaSettings", "order"];
+export const ADMIN_TYPES = ["product", "project", "clientMark", "settings", "testimonial", "post", "agendaSettings", "order", "links"];
 export const isAdminType = (t: string) => ADMIN_TYPES.includes(t) || /^copy_[a-z]+$/.test(t);
 export const ID = /^[A-Za-z0-9_.-]{1,120}$/;
 

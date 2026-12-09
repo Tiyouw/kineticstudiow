@@ -10,6 +10,8 @@ import type { Doc } from "@/cms/db";
 import { DICTS, type Copy, type CopyKey } from "@/i18n/dicts";
 import type { Locale } from "@/lib/i18n";
 import { SOCIAL } from "@/lib/site";
+import { DEFAULT_LINKS, safeUrl, type LinkKind, type LinksDoc } from "@/lib/links";
+import { href as hrefOf } from "@/lib/i18n";
 import { DEFAULT_WA, mailHref, waHref, waText, type WaConfig, type WaData, type WaKind } from "@/lib/whatsapp";
 import type { ArtTone, ClientMark, L10nLike, Post, PortableBlock, Product, Project, Testimonial, WorkCategory } from "./types";
 
@@ -207,4 +209,26 @@ export async function getWaLinks() {
     text: (kind: WaKind, locale: Locale, data?: WaData) => waText(kind, locale, data, cfg),
     mail: (kind: WaKind, locale: Locale, data?: WaData) => mailHref(kind, locale, data, cfg),
   };
+}
+
+/** The /links page: the published `links` document (or the defaults), each button resolved for `locale`. */
+export async function getLinks(locale: Locale) {
+  const doc = (await docById("links")) as Partial<LinksDoc> | null;
+  const items = Array.isArray(doc?.items) && doc.items.length ? doc.items : DEFAULT_LINKS.items;
+  const intro = (doc?.intro?.[locale] || DEFAULT_LINKS.intro[locale]).trim();
+  const w = await getWaLinks();
+  const out: { key: string; kind: LinkKind; label: string; sub: string; href: string; external: boolean }[] = [];
+  for (const it of items) {
+    if (!it || it.hidden) continue;
+    const label = (it.label?.[locale] || it.label?.en || it.label?.id || "").trim();
+    if (!label) continue;
+    let href = "", external = true;
+    let sub = (it.sub?.[locale] || it.sub?.en || "").trim();
+    if (it.kind === "whatsapp") href = w.href("general", locale);
+    else if (it.kind === "shop" || it.kind === "work" || it.kind === "custom") { href = hrefOf(locale, it.kind); external = false; }
+    else if (it.kind === "email") { href = `mailto:${w.email}`; sub ||= w.email; external = false; }
+    else href = safeUrl(it.url);
+    if (href) out.push({ key: it._key || `${it.kind}-${out.length}`, kind: it.kind, label, sub, href, external });
+  }
+  return { intro, items: out };
 }

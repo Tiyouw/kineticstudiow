@@ -5,7 +5,7 @@ import AdminApp from "../ui/AdminApp";
 
 export const dynamic = "force-dynamic";
 
-const TABS = ["shop", "work", "clients", "contact", "more", "journal", "threads", "stats", "texts", "testimonials", "guide"];
+const TABS = ["shop", "work", "clients", "contact", "more", "journal", "threads", "stats", "texts", "testimonials", "guide", "links"];
 
 /** /admin, /admin/shop, /admin/threads (Threads sends people back here) ... one app, the tab from the address. */
 export default async function AdminPage({ params }: { params: Promise<{ tab?: string[] }> }) {
