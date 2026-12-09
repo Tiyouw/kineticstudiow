@@ -2,7 +2,8 @@
 #links{padding:28px 0 64px}
 .lk-wrap{width:100%;max-width:520px;margin:0 auto;padding:0 16px}
 .lk-head{text-align:center}
-.lk-face{display:block;width:112px;height:112px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--ink);background:var(--chalk);box-shadow:4px 4px 0 var(--red)}
+.lk-face{display:block;width:112px;height:112px;margin:0 auto 14px}
+.lk-face img{display:block;width:112px;height:112px;border-radius:50%;border:2px solid var(--ink);background:var(--chalk);box-shadow:4px 4px 0 var(--red);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lk-head h1{font-size:40px}
 .lk-handle{margin:8px 0 0;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .lk-intro{margin:12px auto 0;max-width:400px;font-size:16px;line-height:1.5;color:var(--ink)}

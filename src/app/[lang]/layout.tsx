@@ -11,6 +11,7 @@ import { draftMode } from "next/headers";
 import Nav from "@/components/Nav";
 import WaFloat from "@/components/WaFloat";
 import WaFloatHide from "@/components/WaFloatHide";
+import LogoWiggle from "@/components/LogoWiggle";
 import PageTransition from "@/components/PageTransition";
 import ScrollReveal from "@/components/ScrollReveal";
 import LangSwap from "@/components/LangSwap";
@@ -80,6 +81,7 @@ export default async function LangLayout({ children, params }: { children: React
         <Script src="/tiyoouw-mark.js" strategy="beforeInteractive" />
         <Analytics />
         <TrackClicks locale={locale} />
+        <LogoWiggle />
         {/* Cloudflare Web Analytics (cookie-free visitor counts for the Studio's Statistik): on once the token is set */}
         {process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ? (
           <Script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: process.env.NEXT_PUBLIC_CF_BEACON_TOKEN })} strategy="afterInteractive" />

@@ -32,7 +32,6 @@ export const DEFAULT_LINKS: LinksDoc = {
     { _key: "whatsapp", kind: "whatsapp", label: { en: "Chat on WhatsApp", id: "Chat di WhatsApp" }, sub: { en: "Order or ask anything", id: "Order atau tanya apa saja" } },
     { _key: "shop", kind: "shop", label: { en: "Shop premade illustrations", id: "Belanja ilustrasi premade" }, sub: { en: "Each one is sold only once", id: "Tiap ilustrasi cuma dijual sekali" } },
     { _key: "work", kind: "work", label: { en: "See the work", id: "Lihat karya" }, sub: { en: "Mascots, branding, lettering, merch", id: "Maskot, branding, lettering, merch" } },
-    { _key: "custom", kind: "custom", label: { en: "Order a custom mascot", id: "Pesan maskot custom" }, sub: { en: "Send your brief", id: "Kirim brief-mu" } },
     { _key: "instagram", kind: "instagram", label: same("Instagram"), sub: same("@kinetic.studiow"), url: SOCIAL.instagram },
     { _key: "tiktok", kind: "tiktok", label: same("TikTok"), sub: same("@kinetic.studiow"), url: SOCIAL.tiktok },
     { _key: "threads", kind: "threads", label: same("Threads"), sub: same("@kinetic.studiow"), url: SOCIAL.threads },

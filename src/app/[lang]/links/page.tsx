@@ -60,7 +60,7 @@ export default async function LinksPage({ params }: Props) {
         <div className="lk-wrap">
           <header className="lk-head">
             {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized brand PNG like the rest of the site */}
-            <img className="lk-face hx" style={d(".55s")} {...img("/assets/mascot-head-circle.png", "112px")} alt="Kinetic Studiow" width={112} height={112} fetchPriority="high" />
+            <span className="lk-face hx" style={d(".55s")}><img data-wiggle="wave" data-wiggle-load="" {...img("/assets/mascot-head-circle.png", "112px")} alt="Kinetic Studiow" width={112} height={112} fetchPriority="high" /></span>
             <h1 className="disp rough hx" style={d(".62s")}>Kinetic Studiow</h1>
             <p className="lk-handle hx" style={d(".66s")}>@kinetic.studiow</p>
             {intro ? <p className="lk-intro hx" style={d(".7s")}>{intro}</p> : null}
