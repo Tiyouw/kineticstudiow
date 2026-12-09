@@ -4,7 +4,7 @@ import about from "@/i18n/pages/about";
 
 /**
  * Questions for Fatwa (the hidden page /q/<token>): the real facts that replace placeholders and draft copy.
- * Answers land in the Sanity document "fatwaAnswers", one field per question key.
+ * Answers land in the private document "fatwaAnswers" (Kinetic's own store), one field per question key.
  */
 export type QKind = "one" | "multi" | "text" | "number";
 export type Question = {
@@ -19,7 +19,7 @@ export type Question = {
 };
 export type Section = { title: string; intro?: string; questions: Question[] };
 
-/** What one answer looks like in Sanity. "skip" in picks means "belum tahu". */
+/** What one answer looks like in the store. "skip" in picks means "belum tahu". */
 export type Answer = { picks?: string[]; other?: string; text?: string };
 
 export const SKIP = "Belum tahu / skip";

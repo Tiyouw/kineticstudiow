@@ -2,6 +2,9 @@ import type { L10n } from "@/lib/i18n";
 
 /** Shapes of the editable content. A CMS (planned) will return these same types. */
 
+/** A text in both languages (loose: either may be empty). */
+export type L10nLike = { en: string; id: string };
+
 export type ArtTone = "" | "art-ink" | "art-red";
 
 export interface Product {
@@ -11,7 +14,11 @@ export interface Product {
   /** Showcase only: the site never shows a price. Buyers ask on WhatsApp or by email. */
   description: L10n;
   sold: boolean;
+  /** premade (sold once) or limited (a small run) */
+  kind: "premade" | "limited";
   image: string; // /assets/...
+  /** the image's focal point (Sanity hotspot, 0..1): the card crops around it */
+  focus?: { x: number; y: number } | null;
   gallery: string[];
   tone: ArtTone;
   isPlaceholder: boolean;

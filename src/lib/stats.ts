@@ -1,12 +1,9 @@
 /**
- * Site statistics (server only): order-intent clicks counted per day in private Sanity docs
- * (secrets.stats.YYYY-MM-DD, dotted ids so not publicly readable), plus visitor numbers from Cloudflare Web
+ * Site statistics (server only): order-intent clicks counted per day in private documents of Kinetic's store
+ * (secrets.stats.YYYY-MM-DD, never part of what the site reads), plus visitor numbers from Cloudflare Web
  * Analytics when its token is set. Dates are in WIB (UTC+7), the studio's day.
  */
-import { createClient } from "next-sanity";
-import { apiVersion, dataset, projectId } from "@/sanity/env";
-
-const db = createClient({ projectId, dataset, apiVersion, useCdn: false, perspective: "raw", token: process.env.SANITY_API_WRITE_TOKEN, stega: false });
+import { rows, tx } from "@/cms/db";
 
 export const KINDS = ["order", "ask", "custom", "project", "general", "email"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -15,7 +12,7 @@ const WIB = 7 * 3_600_000;
 /** YYYY-MM-DD in WIB. */
 export const wibDay = (t = Date.now()) => new Date(t + WIB).toISOString().slice(0, 10);
 const docId = (day: string) => `secrets.stats.${day}`;
-/** A Sanity attribute name from a slug: letters, digits and underscores only. */
+/** A JSON key from a slug: letters, digits and underscores only. */
 const key = (slug: string) => `p_${slug.replace(/[^a-z0-9]/g, "_")}`;
 
 export async function countClick(kind: Kind, slug?: string, locale?: string) {
@@ -25,14 +22,23 @@ export async function countClick(kind: Kind, slug?: string, locale?: string) {
   if (locale === "en" || locale === "id") inc[`locales.${locale}`] = 1;
   const products: Record<string, string> = {};
   if (slug) { inc[`products.${key(slug)}`] = 1; products[key(slug)] = slug; }
-  await db.createIfNotExists({ _id: id, _type: "statsDay", day });
-  await db
-    .patch(id)
-    .setIfMissing({ clicks: {}, products: {}, locales: {}, slugs: {}, total: 0 })
-    .setIfMissing(Object.fromEntries(Object.keys(inc).map((k) => [k, 0])))
-    .inc(inc)
-    .set(Object.fromEntries(Object.entries(products).map(([k, v]) => [`slugs.${k}`, v])))
-    .commit();
+  // one atomic increment in D1 (paths are built only from KINDS, en/id and a sanitized slug key)
+  const t = new Date().toISOString();
+  const start = { _id: id, _type: "statsDay", day, clicks: {}, products: {}, locales: {}, slugs: {}, total: 0, _createdAt: t };
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  for (const k of Object.keys(inc)) {
+    const path = `$.${k}`;
+    sets.push(`'${path}', coalesce(json_extract(data, '${path}'), 0) + 1`);
+  }
+  for (const [k, v] of Object.entries(products)) {
+    sets.push(`'$.slugs.${k}', ?`);
+    params.push(v);
+  }
+  await tx([
+    { sql: "insert into docs (id, type, data, created_at, updated_at, published_at) values (?, 'statsDay', ?, ?, ?, ?) on conflict(id) do nothing", params: [id, JSON.stringify(start), t, t, t] },
+    { sql: `update docs set data = json_set(data, ${sets.join(", ")}), updated_at = ? where id = ?`, params: [...params, t, id] },
+  ]);
 }
 
 type DayDoc = { day: string; total?: number; clicks?: Partial<Record<Kind, number>>; products?: Record<string, number>; slugs?: Record<string, string> };
@@ -40,8 +46,9 @@ type DayDoc = { day: string; total?: number; clicks?: Partial<Record<Kind, numbe
 /** The last `days` days (today included), each day present even with no clicks. */
 export async function clickStats(days: number) {
   const list = Array.from({ length: days }, (_, i) => wibDay(Date.now() - (days - 1 - i) * 86_400_000));
-  const rows = await db.fetch<DayDoc[]>(`*[_type == "statsDay" && _id in $ids]{day, total, clicks, products, slugs}`, { ids: list.map(docId) });
-  const by = new Map(rows.map((r) => [r.day, r]));
+  const ids = list.map(docId);
+  const days_ = (await rows(`type = 'statsDay' and id in (${ids.map(() => "?").join(",")})`, ids)).map((r) => r.published as unknown as DayDoc).filter(Boolean);
+  const by = new Map(days_.map((r) => [r.day, r]));
   const byKind = Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<Kind, number>;
   const prod = new Map<string, number>();
   const byDay = list.map((day) => {
@@ -53,7 +60,12 @@ export async function clickStats(days: number) {
     }
     return { day, count: r?.total ?? 0 };
   });
-  const names = new Map((await db.fetch<{ slug: string; name: string; no: string }[]>(`*[_type == "product" && !(_id in path("drafts.**"))]{ "slug": slug.current, name, no }`)).map((p) => [p.slug, `#${p.no} ${p.name}`]));
+  const names = new Map(
+    (await rows("type = 'product' and data is not null")).map((r) => {
+      const p = r.published as { slug?: { current?: string }; name?: string; no?: string };
+      return [p.slug?.current ?? "", `#${p.no} ${p.name}`] as const;
+    }),
+  );
   const topProducts = [...prod.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([slug, count]) => ({ slug, name: names.get(slug) ?? slug, count }));
   return { total: byDay.reduce((s, d) => s + d.count, 0), byKind, byDay, topProducts };
 }

@@ -22,11 +22,11 @@ const faq = {
         ],
       },
       {
-        title: "Premade mascots",
+        title: "Premade illustrations",
         items: [
-          { q: "What does \"sold once\" mean?", a: "Each premade mascot is sold to one brand only. When it's bought, it leaves the shop and is never sold again." },
-          { q: "What comes with a premade mascot?", a: "Vector files (AI and SVG), PNGs on a transparent background, and a free name and colour tweak to fit your brand." },
-          { q: "Can I change the mascot?", a: "The name and colours are adjusted for free. Your brand can use it on signage, packaging, social media and merch." },
+          { q: "What does \"sold once\" mean?", a: "Each premade illustration is sold to one brand only. When it's bought, it leaves the shop and is never sold again." },
+          { q: "What comes with a premade illustration?", a: "Vector files (AI and SVG), PNGs on a transparent background, and a free name and colour tweak to fit your brand." },
+          { q: "Can I change the illustration?", a: "The name and colours are adjusted for free. Your brand can use it on signage, packaging, social media and merch." },
           { q: "How soon do I get the files?", a: "Within 24 hours of payment." },
         ],
       },
@@ -62,11 +62,11 @@ const faq = {
         ],
       },
       {
-        title: "Maskot premade",
+        title: "Ilustrasi premade",
         items: [
-          { q: "Apa maksudnya \"dijual sekali\"?", a: "Tiap maskot premade cuma dijual ke satu brand. Begitu dibeli, ia keluar dari toko dan tidak dijual lagi." },
-          { q: "Dapat apa saja kalau beli maskot premade?", a: "File vektor (AI dan SVG), PNG dengan latar transparan, plus gratis ubah nama dan warna biar pas sama brand kamu." },
-          { q: "Maskotnya boleh diubah?", a: "Nama dan warnanya kami sesuaikan gratis. Brand kamu boleh memakainya untuk signage, kemasan, media sosial, dan merch." },
+          { q: "Apa maksudnya \"dijual sekali\"?", a: "Tiap ilustrasi premade cuma dijual ke satu brand. Begitu dibeli, ia keluar dari toko dan tidak dijual lagi." },
+          { q: "Dapat apa saja kalau beli ilustrasi premade?", a: "File vektor (AI dan SVG), PNG dengan latar transparan, plus gratis ubah nama dan warna biar pas sama brand kamu." },
+          { q: "Ilustrasinya boleh diubah?", a: "Nama dan warnanya kami sesuaikan gratis. Brand kamu boleh memakainya untuk signage, kemasan, media sosial, dan merch." },
           { q: "Kapan file-nya dikirim?", a: "Maksimal 1×24 jam setelah pembayaran." },
         ],
       },

@@ -4,7 +4,7 @@ import { getProduct, getProducts } from "@/content";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Kinetic Studiow premade mascot";
+export const alt = "Kinetic Studiow premade illustration";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -28,7 +28,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
           )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 28, letterSpacing: 6, color: C.red }}>{id ? "MASKOT PREMADE" : "PREMADE MASCOT"} · #{p?.no ?? ""}</div>
+          <div style={{ display: "flex", fontSize: 28, letterSpacing: 6, color: C.red }}>{id ? "ILUSTRASI PREMADE" : "PREMADE ILLUSTRATION"} · #{p?.no ?? ""}</div>
           <div style={{ display: "flex", fontSize: 96, lineHeight: 1, marginTop: 14, textTransform: "uppercase" }}>{p?.name ?? "Kinetic Studiow"}</div>
           <div style={{ display: "flex", fontSize: 26, marginTop: 10, color: "#3B5680", letterSpacing: 1 }}>{id ? "Dijual sekali · Order via WhatsApp" : "Sold once · Order on WhatsApp"}</div>
           <div style={{ display: "flex", marginTop: 34, alignSelf: "flex-start", background: C.ink, color: C.chalk, fontSize: 28, letterSpacing: 2, padding: "10px 22px" }}>KINETICSTUDIOW.COM</div>

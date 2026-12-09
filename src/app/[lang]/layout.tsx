@@ -8,7 +8,6 @@ import { isLocale, localePath, locales, type Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 import { draftMode } from "next/headers";
-import { VisualEditing } from "next-sanity/visual-editing";
 import Nav from "@/components/Nav";
 import WaFloat from "@/components/WaFloat";
 import PageTransition from "@/components/PageTransition";
@@ -37,10 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: { default: "Kinetic Studiow", template: "%s · Kinetic Studiow" },
     description: id
       ? "Maskot kartun retro dan branding, digambar tangan di Jember, Jawa Timur. Order lewat WhatsApp."
-      : "Custom retro cartoon mascots and branding, hand-drawn in Indonesia for brands worldwide. Premade mascots or commissions.",
+      : "Custom retro cartoon mascots and branding, hand-drawn in Indonesia for brands worldwide. Premade illustrations or commissions.",
     keywords: id
       ? ["desain maskot", "jasa maskot", "ilustrasi retro", "maskot brand", "logo vintage", "lettering", "desain merch", "ilustrator Jember", "Kinetic Studiow"]
-      : ["custom mascot design", "mascot commission", "brand mascot", "retro cartoon mascot", "premade mascot", "character design", "cartoon logo", "vintage logo", "custom lettering", "merch graphics", "mascot illustrator", "Kinetic Studiow"],
+      : ["custom mascot design", "mascot commission", "brand mascot", "retro cartoon mascot", "premade illustration", "character design", "cartoon logo", "vintage logo", "custom lettering", "merch graphics", "mascot illustrator", "Kinetic Studiow"],
     openGraph: { type: "website", siteName: "Kinetic Studiow", locale: id ? "id_ID" : "en_US", alternateLocale: id ? "en_US" : "id_ID" },
     twitter: { card: "summary_large_image" },
     ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } } : {}),
@@ -83,8 +82,7 @@ export default async function LangLayout({ children, params }: { children: React
         ) : null}
         {draft ? (
           <>
-            {/* Pratinjau in the Studio: refreshes on every edit; the link leaves draft mode */}
-            <VisualEditing />
+            {/* Pratinjau from the admin: drafts are shown; the link leaves draft mode */}
             <a id="draft-exit" href={`/api/draft-mode/disable?to=${localePath(locale)}`}>Keluar pratinjau</a>
           </>
         ) : null}

@@ -1,13 +1,14 @@
 /**
  * Threads API (server only): connect one or more Threads accounts, keep their tokens alive, and post Journal entries
  * to the accounts ticked on them. Endpoints per developers.facebook.com/documentation/threads (graph.threads.com, v1.0).
- * Tokens live in private Sanity documents (dotted ids, not publicly readable); they are never sent to a browser.
+ * Tokens live in private documents of Kinetic's own store (secrets.* ids, never part of what the site reads); they
+ * are never sent to a browser.
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { createClient } from "next-sanity";
-import { apiVersion, dataset, projectId } from "@/sanity/env";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { SITE_URL } from "./site";
-import { imageUrl, threadsText, trimTo } from "@/sanity/share";
+import { threadsText, trimTo } from "@/cms/share";
+import { jpgUrl } from "@/cms/image";
+import { createIfMissing, patch, removeDoc, rows, sql, type Doc } from "@/cms/db";
 
 const GRAPH = "https://graph.threads.com";
 const API = `${GRAPH}/v1.0`;
@@ -15,17 +16,16 @@ export const SCOPES = ["threads_basic", "threads_content_publish", "threads_shar
 export const CALLBACK = `${SITE_URL}/api/threads/callback`;
 const DAY = 86_400_000;
 
-const db = createClient({ projectId, dataset, apiVersion, useCdn: false, perspective: "raw", token: process.env.SANITY_API_WRITE_TOKEN, stega: false });
-
 export type ThreadsAuth = { token?: string | null; userId?: string; username?: string; expiresAt?: string; updatedAt?: string; lastError?: string | null };
 
 export const appId = () => process.env.THREADS_APP_ID ?? "";
 const appSecret = () => process.env.THREADS_APP_SECRET ?? "";
-export const isConfigured = () => !!(appId() && appSecret() && process.env.SANITY_API_WRITE_TOKEN);
+export const isConfigured = () => !!(appId() && appSecret() && process.env.KINETIC_API_KEY);
 
-/* ---------- OAuth state: a timestamp signed with the revalidate secret, valid 15 minutes ---------- */
+/* ---------- OAuth state: a timestamp signed with a key derived from the store's key, valid 15 minutes ---------- */
 
-const sign = (s: string) => createHmac("sha256", process.env.SANITY_REVALIDATE_SECRET ?? "").update(s).digest("base64url");
+const stateKey = () => createHash("sha256").update(`threads-state:${process.env.KINETIC_API_KEY ?? ""}`).digest();
+const sign = (s: string) => createHmac("sha256", stateKey()).update(s).digest("base64url");
 
 export function makeState() {
   const ts = String(Date.now());
@@ -34,7 +34,7 @@ export function makeState() {
 
 export function checkState(state: string | null) {
   const [ts, sig] = (state ?? "").split(".");
-  if (!ts || !sig || !process.env.SANITY_REVALIDATE_SECRET) return false;
+  if (!ts || !sig || !process.env.KINETIC_API_KEY) return false;
   const a = Buffer.from(sig), b = Buffer.from(sign(ts));
   return a.length === b.length && timingSafeEqual(a, b) && Date.now() - Number(ts) < 15 * 60_000;
 }
@@ -52,19 +52,20 @@ export const accountDocId = (userId: string) => `${PREFIX}${userId}`;
 export type Account = ThreadsAuth & { userId: string };
 
 export async function getAccounts(): Promise<Account[]> {
-  return db.fetch<Account[]>(`*[_type == "threadsAuth" && _id in path("secrets.threads.*")] | order(username asc){token, userId, username, expiresAt, updatedAt, lastError}`);
+  const list = (await rows("type = 'threadsAuth' and id like 'secrets.threads.%'")).map((r) => r.published).filter((d): d is Doc => !!d) as unknown as Account[];
+  return list.sort((a, b) => String(a.username ?? "").localeCompare(String(b.username ?? "")));
 }
 
 async function saveAuth(userId: string, fields: ThreadsAuth) {
-  await db.createIfNotExists({ _id: accountDocId(userId), _type: "threadsAuth", userId });
-  await db.patch(accountDocId(userId)).set({ ...fields, updatedAt: new Date().toISOString() }).commit();
+  await createIfMissing({ _id: accountDocId(userId), _type: "threadsAuth", userId });
+  await patch(accountDocId(userId), (d) => ({ ...d, ...fields, updatedAt: new Date().toISOString() }));
 }
 
 export const noteError = (userId: string, msg: string) => saveAuth(userId, { lastError: msg }).catch(() => {});
 
 /** Meta's deauthorize / data-deletion callbacks, or "Putuskan" in the Studio: drop that account entirely. */
 export const forget = async (userId?: string) => {
-  if (userId) await db.delete(accountDocId(userId)).catch(() => {});
+  if (userId) await removeDoc(accountDocId(userId)).catch(() => {});
 };
 
 /* ---------- HTTP ---------- */
@@ -123,9 +124,33 @@ export async function refreshAll() {
 export type ThreadsShare = { _key: string; account: string; username?: string; id?: string; url?: string; sharedAt?: string; error?: string; igStoryStatus?: string; removedAt?: string };
 
 type PendingPost = {
-  _id: string; _rev: string; slug?: string; kind?: string; link?: string; promoSold?: boolean; title?: { en?: string }; caption?: string; publishedAt?: string; shareIgStory?: boolean;
-  cover?: string; gallery?: string[]; threadsAccounts?: string[]; social?: { threadsLock?: string; threads?: ThreadsShare[] };
+  _id: string; rev: string; slug?: string; kind?: string; link?: string; promoSold?: boolean; title?: { en?: string }; caption?: string; publishedAt?: string; shareIgStory?: boolean;
+  cover?: unknown; gallery?: unknown[]; threadsAccounts?: string[]; social?: { threadsLock?: string; threads?: ThreadsShare[] };
 };
+
+/** Published Journal/Threads posts, with what publishPending needs. `rev` is the row's updated_at (the lock's check). */
+async function publishedPosts(): Promise<(PendingPost & { doc: Doc })[]> {
+  const list = await rows("type = 'post' and data is not null");
+  const sold = new Set((await rows("type = 'product' and data is not null and json_extract(data, '$.sold') = 1")).map((r) => r.id));
+  return list.map((r) => {
+    const d = r.published!;
+    return {
+      ...(d as unknown as PendingPost),
+      doc: d,
+      _id: r.id,
+      rev: r.updatedAt,
+      slug: (d.slug as { current?: string } | undefined)?.current,
+      promoSold: sold.has(String((d.promoFor as { _ref?: string } | undefined)?._ref ?? "")),
+    };
+  });
+}
+
+/** Writes the published version only if nobody changed the row since `rev`; true when it did. */
+async function writeIfUnchanged(id: string, d: Doc, rev: string) {
+  const t = new Date().toISOString();
+  const r = await sql<{ id: string }>("update docs set data = ?, updated_at = ? where id = ? and updated_at = ? returning id", [JSON.stringify({ ...d, _updatedAt: t }), t, id, rev]);
+  return r.length === 1;
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -145,7 +170,8 @@ async function postOne(p: PendingPost, a: { token: string; userId: string }) {
   const url = p.kind === "short" ? p.link?.trim() : `${SITE_URL}/journal/${p.slug}`;
   const caption = p.caption?.trim() || p.title?.en || "";
   const text = url ? threadsText(caption, url) : trimTo(caption, 500);
-  const images = [p.cover, ...(p.gallery ?? [])].map((ref) => imageUrl(ref, projectId, dataset, 1440)).filter((u): u is string => !!u).slice(0, 10);
+  // the JPEG copies (Threads can't take WebP)
+  const images = [p.cover, ...(p.gallery ?? [])].map((img) => jpgUrl(img)).filter((u): u is string => !!u).slice(0, 10);
   const base = `${API}/${a.userId}/threads`;
   // also as a Story on the Instagram account linked to Threads (Meta: crossreshare_to_ig; the Threads post goes out even if this fails)
   const ig: Record<string, string> = p.shareIgStory ? { crossreshare_to_ig: "true" } : {};
@@ -179,11 +205,8 @@ export async function publishPending() {
   if (!isConfigured()) return { skipped: "not configured" };
   const accounts = new Map((await getAccounts()).filter((a) => a.token).map((a) => [a.userId, a]));
   if (!accounts.size) return { skipped: "no accounts" };
-  const posts = await db.fetch<PendingPost[]>(
-    `*[_type == "post" && count(threadsAccounts) > 0 && !(_id in path("drafts.**")) && (defined(slug.current) || kind == "short") && publishedAt <= now()]{
-      _id, _rev, "slug": slug.current, kind, link, "promoSold": promoFor->sold, title, caption, publishedAt, shareIgStory, threadsAccounts, "cover": cover.asset._ref, "gallery": gallery[].asset._ref, social
-    }`,
-  );
+  const nowIso = new Date().toISOString();
+  const posts = (await publishedPosts()).filter((p) => (p.threadsAccounts?.length ?? 0) > 0 && (p.slug || p.kind === "short") && !!p.publishedAt && p.publishedAt <= nowIso);
   let posted = 0, failed = 0;
   for (const p of posts) {
     if (p.promoSold) continue; // a promo for a mascot that sold in the meantime: don't send it
@@ -191,11 +214,9 @@ export async function publishPending() {
     const todo = (p.threadsAccounts ?? []).filter((id) => !reached.has(id) && accounts.has(id));
     if (!todo.length) continue;
     if (p.social?.threadsLock && Date.now() - new Date(p.social.threadsLock).getTime() < 5 * 60_000) continue;
-    try {
-      await db.patch(p._id).ifRevisionId(p._rev).setIfMissing({ social: {} }).set({ "social.threadsLock": new Date().toISOString() }).commit();
-    } catch {
-      continue; // someone else changed or locked it first
-    }
+    const locked = structuredClone(p.doc);
+    locked.social = { ...((locked.social as object) ?? {}), threadsLock: new Date().toISOString() };
+    if (!(await writeIfUnchanged(p._id, locked, p.rev))) continue; // someone else changed or locked it first
     const list = [...(p.social?.threads ?? [])];
     for (const id of todo) {
       const acc = accounts.get(id)!;
@@ -213,7 +234,11 @@ export async function publishPending() {
       if (at >= 0) list[at] = entry;
       else list.push(entry);
     }
-    await db.patch(p._id).set({ "social.threads": list }).unset(["social.threadsLock"]).commit().catch(() => {});
+    await patch(p._id, (d) => {
+      const social = { ...((d.social as object) ?? {}), threads: list } as { threadsLock?: string };
+      delete social.threadsLock;
+      d.social = social;
+    }).catch(() => {});
   }
   return { posted, failed };
 }
@@ -234,9 +259,19 @@ async function deleteOnThreads(mediaId: string, token: string) {
 type ShareRef = { postId: string; account: string };
 
 async function shareOf({ postId, account }: ShareRef) {
-  const r = await db.fetch<{ share?: ThreadsShare } | null>(`*[_id == $postId && _type == "post"][0]{ "share": social.threads[_key == $account][0] }`, { postId, account });
+  const [r] = await rows("id = ? and type = 'post'", [postId]);
+  const share = ((r?.published?.social as { threads?: ThreadsShare[] } | undefined)?.threads ?? []).find((t) => t._key === account);
   const token = (await getAccounts()).find((a) => a.userId === account)?.token;
-  return { share: r?.share, token };
+  return { share, token };
+}
+
+/** Changes the one share entry of `account` on a post (or drops it, when `fn` returns null). */
+async function editShare(postId: string, account: string, fn: (t: ThreadsShare) => ThreadsShare | null) {
+  await patch(postId, (d) => {
+    const social = (d.social as { threads?: ThreadsShare[] } | undefined) ?? {};
+    social.threads = (social.threads ?? []).map((t) => (t._key === account ? fn(t) : t)).filter((t): t is ThreadsShare => !!t);
+    d.social = social;
+  });
 }
 
 /** Deletes the post from that Threads account (its Instagram Story goes with it) and marks it so it isn't sent again. */
@@ -245,7 +280,7 @@ export async function takeDown(ref: ShareRef) {
   if (!share?.id) throw new Error("Belum ada post di akun ini.");
   if (!token) throw new Error("Akun ini sudah tidak tersambung. Hapus post-nya langsung di Threads.");
   await deleteOnThreads(share.id, token);
-  await db.patch(ref.postId).set({ [`social.threads[_key == "${ref.account}"].removedAt`]: new Date().toISOString() }).commit();
+  await editShare(ref.postId, ref.account, (t) => ({ ...t, removedAt: new Date().toISOString() }));
 }
 
 /** Deletes the old post (if still up), then sends the published version of the Journal entry again. */
@@ -253,7 +288,7 @@ export async function resend(ref: ShareRef) {
   const { share, token } = await shareOf(ref);
   if (!token) throw new Error("Akun ini sudah tidak tersambung. Sambungkan lagi di menu Threads.");
   if (share?.id && !share.removedAt) await deleteOnThreads(share.id, token);
-  await db.patch(ref.postId).unset([`social.threads[_key == "${ref.account}"]`]).commit();
+  await editShare(ref.postId, ref.account, () => null);
   return publishPending();
 }
 
@@ -265,8 +300,11 @@ const METRICS = ["views", "likes", "replies", "reposts", "quotes"];
 export async function insights(ids: string[]) {
   if (!ids.length) return {};
   // only media this site posted, each read with the token of the account that posted it
-  const rows = await db.fetch<{ s: { id: string; account: string }[] }[]>(`*[_type == "post" && count(social.threads[id in $ids]) > 0]{ "s": social.threads[id in $ids]{id, account} }`, { ids });
-  const shares = rows.flatMap((r) => r.s ?? []);
+  const want = new Set(ids);
+  const shares = (await rows("type = 'post' and data is not null"))
+    .flatMap((r) => ((r.published?.social as { threads?: ThreadsShare[] } | undefined)?.threads ?? []))
+    .filter((t) => t.id && want.has(t.id))
+    .map((t) => ({ id: t.id!, account: t.account }));
   const tokens = new Map((await getAccounts()).map((a) => [a.userId, a.token]));
   const out: Record<string, Record<string, number>> = {};
   for (const { id, account } of shares) {
@@ -299,7 +337,7 @@ export function parseSignedRequest(sr: string | null): { user_id?: string | numb
   }
 }
 
-/* ---------- account statistics for the Studio's Statistik tool ---------- */
+/* ---------- account statistics for the admin's Statistik page ---------- */
 
 type InsightRow = { name: string; values?: { value: number }[]; total_value?: { value: number } };
 const total = (m?: InsightRow) => m?.total_value?.value ?? (m?.values ?? []).reduce((s, v) => s + (v.value ?? 0), 0);

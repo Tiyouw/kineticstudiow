@@ -3,7 +3,7 @@ import { insights, isConfigured } from "@/lib/threads";
 
 export const dynamic = "force-dynamic";
 
-/** Views, likes, replies, reposts and quotes for Journal posts already on Threads (ids checked against Sanity). */
+/** Views, likes, replies, reposts and quotes for Journal posts already on Threads (only ids this site posted). */
 export async function GET(req: NextRequest) {
   const ids = (req.nextUrl.searchParams.get("ids") ?? "")
     .split(",")

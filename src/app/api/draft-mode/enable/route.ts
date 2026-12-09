@@ -1,7 +1,11 @@
-import { defineEnableDraftMode } from "next-sanity/draft-mode";
-import { client } from "@/sanity/client";
+import { draftMode } from "next/headers";
+import { type NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/cms/auth";
 
-/** Pratinjau in the Studio calls this with a one-time secret; it turns on draft mode so pages show unpublished edits. */
-export const { GET } = defineEnableDraftMode({
-  client: client.withConfig({ token: process.env.SANITY_API_READ_TOKEN }),
-});
+/** "Pratinjau" in the admin: the site with drafts laid over it, for the logged-in admin only. */
+export async function GET(req: NextRequest) {
+  if (!(await getSession())) return NextResponse.redirect(new URL("/admin/login", req.url));
+  (await draftMode()).enable();
+  const to = req.nextUrl.searchParams.get("to") ?? "/";
+  return NextResponse.redirect(new URL(to.startsWith("/") && !to.startsWith("//") ? to : "/", req.url));
+}

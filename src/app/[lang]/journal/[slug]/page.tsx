@@ -2,7 +2,7 @@ import "@/styles/pages/journal.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PortableText, type PortableTextComponents } from "next-sanity";
+import RichText, { type Block } from "@/cms/RichText";
 import { SITE_URL, alternates, jsonLd } from "@/lib/site";
 import { localePath, locales, productHref, projectHref, type Locale } from "@/lib/i18n";
 import { getCopy, getPost, getPosts } from "@/content";
@@ -46,16 +46,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: { type: "article", publishedTime: p.publishedAt, images: [{ url: abs(p.cover) }] },
   };
 }
-
-const components: PortableTextComponents = {
-  marks: {
-    link: ({ value, children }) => {
-      const href = (value as { href?: string } | undefined)?.href ?? "#";
-      const external = /^https?:\/\//.test(href) && !href.startsWith(SITE_URL);
-      return <a href={href} {...(external ? { target: "_blank", rel: "noopener" } : {})}>{children}</a>;
-    },
-  },
-};
 
 const d = (s: string) => ({ ["--d" as string]: s });
 
@@ -106,7 +96,7 @@ export default async function PostPage({ params }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.cover} alt={title} fetchPriority="high" />
             </div>
-            {body.length ? <div className="jr-body"><PortableText value={body as never} components={components} /></div> : null}
+            {body.length ? <div className="jr-body"><RichText value={body as Block[]} /></div> : null}
             {p.gallery.length ? (
               <div className="jr-gal">
                 {p.gallery.map((g, k) => (
