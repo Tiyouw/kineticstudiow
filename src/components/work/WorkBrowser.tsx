@@ -8,6 +8,7 @@ import type { Project, WorkCategory } from "@/content/types";
 import type { CommonDict } from "@/i18n/common";
 import type { WorkDict } from "@/i18n/pages/work";
 import { TileInner } from "@/components/Tile";
+import Gallery from "@/components/work/Gallery";
 import { ArrowIcon, CheckIcon, CloseIcon, WaIcon } from "@/components/Icons";
 
 type Filter = "all" | WorkCategory;
@@ -150,8 +151,13 @@ export default function WorkBrowser({ projects, locale, c, w }: {
         <div id="sheet-panel" ref={panel}>
           <div id="sheet-grip" aria-hidden="true" />
           <button id="sheet-close" ref={closeBtn} type="button" aria-label={w.sheet.close} onClick={close}><CloseIcon /></button>
-          <div id="sheet-cover" className={p.tone || undefined}>
-            <img src={p.image} alt={p.real ? p.title[locale] : w.sheet.coverAltPh} loading="lazy" />
+          <div id="sheet-media">
+            <Gallery key={shown} locale={locale} variant="sheet" slides={[
+              { src: p.image, alt: p.real ? p.title[locale] : w.sheet.coverAltPh, tone: p.tone || undefined },
+              ...p.gallery.filter((g) => g !== p.image).map((g, k) => ({
+                src: g, alt: `${p.title[locale]}, ${p.real ? w.sheet.galleryAlt : w.sheet.galleryAltPh} ${k + 1}`, tone: /white/.test(g) ? "art-ink" : undefined,
+              })),
+            ]} />
           </div>
           <div id="sheet-info">
             <p className="eyebrow" id="sheet-cat">{cat}</p>
@@ -169,13 +175,6 @@ export default function WorkBrowser({ projects, locale, c, w }: {
             <p id="sheet-links">
               <Link className="mail-alt" href={projectHref(locale, p.slug)}>{w.sheet.open} <ArrowIcon /></Link>
             </p>
-          </div>
-          <div id="sheet-gal">
-            {p.gallery.slice(0, 3).map((g, k) => (
-              <div key={`${shown}-${k}`} className={/white/.test(g) ? "art-ink" : undefined}>
-                <img src={g} alt={`${p.real ? w.sheet.galleryAlt : w.sheet.galleryAltPh} ${k + 1}`} loading="lazy" />
-              </div>
-            ))}
           </div>
         </div>
       </div>

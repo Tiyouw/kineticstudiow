@@ -3,8 +3,8 @@
  */
 const faq = {
   en: {
-    metaTitle: "FAQ: custom and premade mascots",
-    metaDesc: "Prices, turnaround, revisions, files, rights and paying from abroad: answers about ordering a custom or premade mascot from Kinetic Studiow.",
+    metaTitle: "FAQ: custom mascots and premade illustrations",
+    metaDesc: "Prices, turnaround, revisions, files, rights and paying from abroad: answers about ordering a custom mascot or a premade illustration from Kinetic Studiow.",
     pageName: "FAQ",
     eyebrow: "Good to know",
     titleLines: ["Questions,", "answered"],
@@ -43,8 +43,8 @@ const faq = {
     ctaTitle: "Ask anything else",
   },
   id: {
-    metaTitle: "FAQ: maskot custom dan premade",
-    metaDesc: "Harga, lama pengerjaan, revisi, file, hak pakai, dan cara bayar: jawaban seputar order maskot custom atau premade di Kinetic Studiow.",
+    metaTitle: "FAQ: maskot custom dan ilustrasi premade",
+    metaDesc: "Harga, lama pengerjaan, revisi, file, hak pakai, dan cara bayar: jawaban seputar order maskot custom atau ilustrasi premade di Kinetic Studiow.",
     pageName: "FAQ",
     eyebrow: "Perlu kamu tahu",
     titleLines: ["Pertanyaan,", "terjawab"],

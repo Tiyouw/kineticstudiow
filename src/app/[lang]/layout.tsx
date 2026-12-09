@@ -10,6 +10,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { draftMode } from "next/headers";
 import Nav from "@/components/Nav";
 import WaFloat from "@/components/WaFloat";
+import WaFloatHide from "@/components/WaFloatHide";
 import PageTransition from "@/components/PageTransition";
 import ScrollReveal from "@/components/ScrollReveal";
 import LangSwap from "@/components/LangSwap";
@@ -70,6 +71,7 @@ export default async function LangLayout({ children, params }: { children: React
           <Nav locale={locale} c={c} />
           {children}
           <WaFloat locale={locale} label={c.waFloat} />
+          <WaFloatHide />
         </div>
         </WaProvider>
         <PageTransition />

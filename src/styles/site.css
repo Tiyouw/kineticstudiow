@@ -9,7 +9,8 @@
 #menu{overflow-y:auto}
 
 /* WhatsApp float follows the visitor */
-#wa-float{position:fixed;top:auto;bottom:max(20px,env(safe-area-inset-bottom))}
+#wa-float{position:fixed;top:auto;bottom:max(20px,env(safe-area-inset-bottom));transition:opacity .2s,visibility .2s,box-shadow .12s}
+#wa-float.wa-away{opacity:0;visibility:hidden;pointer-events:none}
 
 
 /* tiyoouw mark (web component) */

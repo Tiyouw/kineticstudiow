@@ -1,7 +1,7 @@
 /** Journal: the list of posts and the post page. */
 const journal = {
   en: {
-    metaTitle: "Journal: sketches, process and new mascots",
+    metaTitle: "Journal: sketches, process and new illustrations",
     metaDesc: "Notes from the Kinetic Studiow desk: work in progress, how a retro mascot comes together, and new characters in the shop.",
     pageName: "Journal",
     eyebrow: "From the desk",
@@ -12,7 +12,7 @@ const journal = {
     crumbs: "Breadcrumb",
     all: "Journal",
     related: "In this post",
-    seeProduct: "See the mascot",
+    seeProduct: "See the illustration",
     seeProject: "See the project",
     more: "More from the journal",
     feed: "RSS feed",
@@ -20,7 +20,7 @@ const journal = {
     ctaSub: "Tell Fatwa about your brand. Every character here started with one chat.",
   },
   id: {
-    metaTitle: "Journal: sketsa, proses, dan maskot baru",
+    metaTitle: "Journal: sketsa, proses, dan ilustrasi baru",
     metaDesc: "Catatan dari meja Kinetic Studiow: proses gambar, cara maskot retro dibuat, dan karakter baru di toko.",
     pageName: "Journal",
     eyebrow: "Dari meja gambar",
@@ -31,7 +31,7 @@ const journal = {
     crumbs: "Navigasi",
     all: "Journal",
     related: "Dibahas di tulisan ini",
-    seeProduct: "Lihat maskotnya",
+    seeProduct: "Lihat ilustrasinya",
     seeProject: "Lihat project-nya",
     more: "Tulisan lainnya",
     feed: "Feed RSS",

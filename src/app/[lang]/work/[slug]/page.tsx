@@ -10,6 +10,7 @@ import Tile from "@/components/Tile";
 import CtaBand from "@/components/CtaBand";
 import Footer from "@/components/Footer";
 import { ArrowIcon, WaIcon } from "@/components/Icons";
+import Gallery, { type Slide } from "@/components/work/Gallery";
 
 type Props = { params: Promise<{ lang: Locale; slug: string }> };
 
@@ -53,6 +54,14 @@ export default async function ProjectPage({ params }: Props) {
   const others = [...all.slice(at + 1), ...all.slice(0, at)];
   const more = [...others.filter((x) => x.real), ...others.filter((x) => !x.real)].slice(0, 3);
 
+  // the cover first, then the gallery (without a repeat of the cover)
+  const slides: Slide[] = [
+    { src: p.image, alt: p.real ? title : w.sheet.coverAltPh, tone: p.tone || undefined },
+    ...p.gallery.filter((g) => g !== p.image).map((g, k) => ({
+      src: g, alt: `${title}, ${p.real ? w.sheet.galleryAlt : w.sheet.galleryAltPh} ${k + 1}`, tone: /white/.test(g) ? "art-ink" : undefined,
+    })),
+  ];
+
   const abs = (src: string) => (src.startsWith("http") ? src : SITE_URL + src);
   const ld = {
     "@context": "https://schema.org",
@@ -82,9 +91,8 @@ export default async function ProjectPage({ params }: Props) {
 
         <section id="project" className="sec">
           <div className="wrap pj-grid">
-            <div className={`pj-cover ${p.tone}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.image} alt={p.real ? title : w.sheet.coverAltPh} fetchPriority="high" />
+            <div className="pj-media">
+              <Gallery slides={slides} locale={locale} variant="page" />
             </div>
             <div className="pj-info">
               <p className="eyebrow hx" style={d(".2s")}>{cat}</p>
@@ -101,16 +109,6 @@ export default async function ProjectPage({ params }: Props) {
               </div>
             </div>
           </div>
-          {p.gallery.length ? (
-            <div className="wrap pj-gal">
-              {p.gallery.map((g, k) => (
-                <figure key={g + k} className={/white/.test(g) ? "art-ink" : undefined}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={g} alt={`${title}, ${p.real ? w.sheet.galleryAlt : w.sheet.galleryAltPh} ${k + 1}`} loading="lazy" />
-                </figure>
-              ))}
-            </div>
-          ) : null}
         </section>
 
         {more.length ? (

@@ -44,12 +44,12 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    title: "Maskot premade",
-    intro: "Soal maskot siap jual di halaman Shop.",
+    title: "Ilustrasi premade",
+    intro: "Soal ilustrasi premade siap jual di halaman Shop.",
     questions: [
       { key: "premadeLicence", kind: "one", q: "Teks lisensi premade ini sudah benar?", note: `Sekarang: “${shop.id.licence}”`, choices: ["Sudah benar"], otherLabel: "Ubah jadi" },
       { key: "premadeGets", kind: "multi", q: "Yang benar-benar didapat pembeli premade?", note: "Tap semua yang memang termasuk", choices: [...product.id.gets], otherLabel: "Tambahan" },
-      { key: "premadeEdits", kind: "one", q: "Maskot premade boleh diubah?", choices: ["Nama & warna gratis", "Boleh, tapi berbayar", "Tidak bisa diubah"] },
+      { key: "premadeEdits", kind: "one", q: "Ilustrasi premade boleh diubah?", choices: ["Nama & warna gratis", "Boleh, tapi berbayar", "Tidak bisa diubah"] },
       { key: "premadeDelivery", kind: "one", q: "File premade dikirim kapan setelah bayar?", choices: ["Langsung", "Maks. 1×24 jam", "2–3 hari"] },
     ],
   },
