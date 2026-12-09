@@ -20,8 +20,10 @@ import "@/styles/site.css";
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton", display: "swap" });
 const barlow = Barlow({ weight: ["400", "500", "600", "700", "800"], style: ["normal", "italic"], subsets: ["latin"], variable: "--font-barlow", display: "swap" });
 
-// only the known locales exist: anything else (e.g. /favicon.ico before it had a file) is a 404, not a crash
-export const dynamicParams = false;
+// Only the known locales exist: the layout calls notFound() for anything else (e.g. /favicon.ico before it had a file).
+// dynamicParams stays true: with false, regenerating /id/* after revalidateTag("cms") (every publish) threw
+// NoFallbackError and served a 404 for all Indonesian pages until the next deploy.
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

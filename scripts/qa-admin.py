@@ -138,6 +138,9 @@ with sync_playwright() as p:
     check("publish → the new illustration is on /shop within a minute", secs is not None, f"{secs}s")
     secs = site_has("/shop/qa-test-illustration", "QA TEST ILLUSTRATION")
     check("publish → its page /shop/qa-test-illustration is live", secs is not None, f"{secs}s")
+    time.sleep(2)
+    codes = {x: http(x)[0] for x in ("/id", "/id/shop", "/id/work", "/id/shop/qa-test-illustration", "/")}
+    check("after a publish the Indonesian pages still load (200)", all(c == 200 for c in codes.values()), str(codes))
 
     # reorder: move it up one place (a new item is added last)
     row = page.locator(".row", has_text="QA TEST ILLUSTRATION").first
