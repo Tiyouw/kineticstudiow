@@ -1,0 +1,30 @@
+/* /links: the Instagram-bio page. Mobile first: one column of big buttons. */
+#links{padding:28px 0 64px}
+.lk-wrap{width:100%;max-width:520px;margin:0 auto;padding:0 16px}
+.lk-head{text-align:center}
+.lk-face{display:block;width:112px;height:112px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--ink);background:var(--chalk);box-shadow:4px 4px 0 var(--red)}
+.lk-head h1{font-size:40px}
+.lk-handle{margin:8px 0 0;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.lk-intro{margin:12px auto 0;max-width:400px;font-size:16px;line-height:1.5;color:var(--ink)}
+.lk-list{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px}
+.lk-btn{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 14px 10px 12px;border:2px solid var(--ink);border-radius:2px;background:var(--chalk);color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.lk-btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.lk-btn:active{transform:translate(4px,4px);box-shadow:none}
+.lk-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.lk-ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
+.lk-ic svg{width:20px;height:20px}
+.lk-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lk-txt b{font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;line-height:1.2}
+.lk-txt small{font-size:13px;opacity:.78;overflow-wrap:anywhere}
+.lk-go{flex:none;display:grid;place-items:center;opacity:.8}
+.lk-wa{background:var(--red);color:var(--chalk)}
+.lk-wa .lk-ic{background:var(--chalk);color:var(--red)}
+.lk-lang{display:flex;justify-content:center;margin-top:28px}
+/* the page is all WhatsApp-and-friends already: no floating button on top of it */
+#page:has(#links) #wa-float{display:none}
+@media (min-width:1024px){
+  #links{padding:56px 0 96px}
+  .lk-head h1{font-size:56px}
+  .lk-btn{min-height:72px}
+}
+@media (prefers-reduced-motion:reduce){ .lk-btn{transition:none} }

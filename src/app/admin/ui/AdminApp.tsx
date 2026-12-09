@@ -11,13 +11,15 @@ import { StatsView } from "./Stats";
 import { ThreadsView } from "./Threads";
 import { TestimonialsView } from "./Testimonials";
 import { GuideView } from "./Guide";
+import { LinksView } from "./Links";
 
 /** What the one "Terbitkan" button publishes: catalogue, clients, contact, page texts. Journal posts publish from their own page. */
-const SCOPE = (t: string) => ["product", "project", "clientMark", "settings", "testimonial", "order"].includes(t) || t.startsWith("copy_");
-const LABEL: Record<string, string> = { product: "Shop", project: "Work", clientMark: "Klien", settings: "Kontak", testimonial: "Testimoni", order: "Urutan" };
+const SCOPE = (t: string) => ["product", "project", "clientMark", "settings", "testimonial", "order", "links"].includes(t) || t.startsWith("copy_");
+const LABEL: Record<string, string> = { product: "Shop", project: "Work", clientMark: "Klien", settings: "Kontak", testimonial: "Testimoni", order: "Urutan", links: "Links" };
 const nameOf = (r: Row) => {
   const d = cur(r);
   if (r.type === "order") return `Urutan ${({ product: "Shop", project: "Work", clientMark: "Klien" } as Record<string, string>)[r.id.slice(6)] ?? ""}`;
+  if (r.type === "links") return "Halaman Links";
   return d.name || d.title?.en || d.title?.id || d.who?.id || (r.type.startsWith("copy_") ? `Teks: ${r.type.slice(5)}` : r.id);
 };
 
@@ -105,7 +107,7 @@ export default function AdminApp({ csrf, initialTab, dicts, copyTitles }: { csrf
   );
 
   const TABS: [string, string, string, number?][] = [["shop", "Shop", "shop"], ["work", "Work", "work"], ["clients", "Klien", "users", unchecked], ["contact", "Kontak", "phone"], ["more", "Lainnya", "menu"]];
-  const wide = ["journal", "stats", "texts", "guide", "threads", "testimonials", "more"].includes(tab);
+  const wide = ["journal", "stats", "texts", "guide", "threads", "testimonials", "links", "more"].includes(tab);
   const mainTab = TABS.some(([k]) => k === tab) ? tab : "more";
 
   let body: React.ReactNode = <p className="muted">Memuat...</p>;
@@ -119,6 +121,7 @@ export default function AdminApp({ csrf, initialTab, dicts, copyTitles }: { csrf
     else if (tab === "threads") body = <ThreadsView />;
     else if (tab === "testimonials") body = <TestimonialsView />;
     else if (tab === "guide") body = <GuideView />;
+    else if (tab === "links") body = <LinksView />;
     else body = (
       <>
         <div className="secthead"><h2 className="disp">Lainnya</h2></div>
@@ -127,6 +130,7 @@ export default function AdminApp({ csrf, initialTab, dicts, copyTitles }: { csrf
           <button type="button" onClick={() => go("threads")}><I n="at" /><span><b>Akun Threads</b><span className="s">Sambungkan atau putuskan</span></span></button>
           <button type="button" onClick={() => go("stats")}><I n="chart" /><span><b>Statistik</b><span className="s">Klik WhatsApp/email, pengunjung, Threads</span></span></button>
           <button type="button" onClick={() => go("texts")}><I n="type" /><span><b>Teks halaman</b><span className="s">Semua tulisan di website, English &amp; Indonesia</span></span></button>
+          <button type="button" onClick={() => go("links")}><I n="ext" /><span><b>Links (bio Instagram)</b><span className="s">Tombol di halaman /links: urutan, sembunyikan, tambah</span></span></button>
           <button type="button" onClick={() => go("testimonials")}><I n="quote" /><span><b>Testimoni</b><span className="s">Kutipan klien</span></span></button>
           <button type="button" onClick={() => go("guide")}><I n="help" /><span><b>Panduan</b><span className="s">Cara pakai admin ini</span></span></button>
           <a href="/api/draft-mode/enable?to=/" target="_blank" rel="noopener"><I n="eye" /><span><b>Pratinjau website</b><span className="s">Website dengan perubahan yang belum terbit</span></span></a>

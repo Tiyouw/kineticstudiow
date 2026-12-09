@@ -9,7 +9,7 @@ import { img } from "@/lib/img";
 
 const PAGES: PageKey[] = ["home", "work", "shop", "custom", "about"];
 
-export default async function Footer({ locale, c, current }: { locale: Locale; c: CommonDict; current?: PageKey }) {
+export default async function Footer({ locale, c, current }: { locale: Locale; c: CommonDict; current?: PageKey | "links" }) {
   const [w, posts] = await Promise.all([getWaLinks(), getPosts()]);
   const f = c.footer;
   return (
@@ -41,6 +41,7 @@ export default async function Footer({ locale, c, current }: { locale: Locale; c
             {/* the Journal joins the list once it has a post */}
             <li><Link href={localePath(locale, "/faq")}>FAQ</Link></li>
             {posts.length ? <li><Link href={localePath(locale, "/journal")}>{f.journal}</Link></li> : null}
+            <li><Link href={localePath(locale, "/links")} aria-current={current === "links" ? "page" : undefined}>Links</Link></li>
           </ul>
           <div className="f-lang"><LangSwitch locale={locale} label={c.language} id="footer-lang" /></div>
         </div>
