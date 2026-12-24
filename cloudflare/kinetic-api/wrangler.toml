@@ -4,6 +4,8 @@ name = "kinetic-api"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
+# The address browsers use (NEXT_PUBLIC_MEDIA_URL): some Indonesian ISPs (XL) block *.workers.dev.
+routes = [{ pattern = "media.kineticstudiow.com", custom_domain = true }]
 
 [[d1_databases]]
 binding = "DB"
@@ -22,6 +24,7 @@ bucket_name = "kinetic-backups"
 [env.qa]
 name = "kinetic-api-qa"
 workers_dev = true
+routes = [] # `routes` is inherited: without this a QA deploy would take over media.kineticstudiow.com
 
 [[env.qa.d1_databases]]
 binding = "DB"

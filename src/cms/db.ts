@@ -139,5 +139,7 @@ export async function signedUpload(key: string) {
   const { createHmac } = await import("node:crypto");
   const exp = Math.floor(Date.now() / 1000) + 900;
   const sig = createHmac("sha256", KEY()).update(`${key}.${exp}`).digest("hex");
-  return `${API()}/up/${key}?exp=${exp}&sig=${sig}`;
+  // the browser goes there, so not the workers.dev address: some ISPs block it
+  const base = (process.env.NEXT_PUBLIC_MEDIA_URL || API()).replace(/\/$/, "");
+  return `${base}/up/${key}?exp=${exp}&sig=${sig}`;
 }
