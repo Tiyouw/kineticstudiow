@@ -12,8 +12,13 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
+    files: ["public/tiyoouw-mark.js"],
+    rules: { "@typescript-eslint/no-this-alias": ["error", { allowedNames: ["self"] }] },
+  },
+  {
     ignores: [
       "node_modules/**",
+      "public/assets/**/vendor/**",
       ".next/**",
       "out/**",
       "build/**",

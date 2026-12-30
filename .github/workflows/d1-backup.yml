@@ -1,0 +1,23 @@
+name: D1 backup
+on:
+  schedule:
+    - cron: "17 19 * * *" # 02:17 WIB
+  workflow_dispatch:
+
+permissions: {}
+concurrency: kinetic-nightly-backup
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Snapshot production D1 to private R2
+        env:
+          SCHEDULE_SECRET: ${{ secrets.SCHEDULE_SECRET }}
+        run: |
+          test -n "$SCHEDULE_SECRET"
+          status=$(curl --silent --show-error --max-time 240 --output /dev/null --write-out '%{http_code}' \
+            --request POST --header "Authorization: Bearer $SCHEDULE_SECRET" \
+            https://www.kineticstudiow.com/api/backup)
+          test "$status" = 204

@@ -1,6 +1,6 @@
 """QA for the Dec feedback (Playwright's bundled Chromium, never Edge).
 
-    python scripts/qa-fatwa.py BASE_URL [--drafts SECRET] [--out DIR]
+    python scripts/qa-fatwa.py BASE_URL [--out DIR]
 
 At 390 and 1440 px, English (root) and Indonesian (/id), on every page in PAGES plus each product page:
 - no price in the rendered text, the page source or JSON-LD (Rp / IDR / USD / $ amounts, "price", priceCurrency);
@@ -10,18 +10,16 @@ At 390 and 1440 px, English (root) and Indonesian (/id), on every page in PAGES 
 - the tiyoouw credit appears once (footer);
 - no "placeholder" text;
 - no console errors.
---drafts SECRET opens Sanity draft mode first (a sanity.previewUrlSecret), so unpublished imports can be checked.
 Prints one line per check and exits 1 if anything fails.
 """
 import json, re, sys
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding="utf-8")
 args = sys.argv[1:]
 BASE = args[0].rstrip("/")
-SECRET = args[args.index("--drafts") + 1] if "--drafts" in args else None
 OUT = Path(args[args.index("--out") + 1]) if "--out" in args else None
 PAGES = ["", "/shop", "/work", "/about", "/custom-order", "/faq", "/journal"]
 PRICE = re.compile(r"(\bRp\.?\s?\d)|(\bIDR\s?\d)|(\bUSD\s?\d)|(\$\s?\d)|(priceCurrency)|(\"price\")|(\"offers\")", re.I)
@@ -39,10 +37,18 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": width, "height": 900})
         page = ctx.new_page()
         errors = []
-        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        def on_console(message):
+            if message.type != "error":
+                return
+            # Vercel injects this endpoint only on hosted deployments.
+            if (urlsplit(BASE).hostname in ("localhost", "127.0.0.1")
+                    and message.location.get("url") == BASE + "/_vercel/insights/script.js"
+                    and "404" in message.text):
+                return
+            errors.append(message.text)
+
+        page.on("console", on_console)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        if SECRET:
-            page.goto(f"{BASE}/api/draft-mode/enable?sanity-preview-secret={SECRET}&sanity-preview-pathname=/shop", wait_until="load")
         for loc in ("", "/id"):
             urls = [BASE + loc + x for x in PAGES]
             page.goto(BASE + loc + "/shop", wait_until="load", timeout=90000)

@@ -1,23 +1,17 @@
-"""Import Kinetic's product posts from its public Instagram into Sanity, as unpublished drafts.
+"""Read and classify public Instagram posts for local review.
 
     python scripts/instagram/import_ig.py fetch            # read the public profile logged-out (Playwright Chromium)
     python scripts/instagram/import_ig.py list             # what was read, and how each post is classified
-    python scripts/instagram/import_ig.py import [CODE..]  # upload images + create drafts (default: every "product" post)
 
 Rules
 - Logged out only: no login, follow, like or message. One page at a time, 8-12 s apart; it stops at a login wall,
   a challenge or HTTP 429. Logged out, Instagram shows only the newest 12 posts of a profile.
-- One product per post. Images are uploaded to Sanity assets in carousel order (Instagram CDN links expire).
 - Title and description come from the caption, with status lines, hashtags, DM prompts and any price removed.
   Names that the caption does not give (it is on the artwork) come from titles.json next to this file.
-- Re-runnable: a post whose code is already on a product (igCode) is skipped, published or not.
-- Nothing is published. Fatwa or Tiyo reviews the drafts in /studio and clicks Publish.
 
-`import` needs a Sanity token that can create documents: SANITY_API_WRITE_TOKEN from `vercel env pull .env.local`
-(the vault's sanity-kinetic-admin token is read-only).
 Files: scripts/instagram/data/ (raw pages and parsed posts, git-ignored).
 """
-import json, os, random, re, sys, time, urllib.request
+import json, random, re, sys, time
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -25,7 +19,6 @@ HERE = Path(__file__).parent
 DATA = HERE / "data"
 DATA.mkdir(exist_ok=True)
 USER = "kinetic.studiow"
-PROJECT, DATASET, API = "yqf1n0yb", "production", "v2024-10-01"
 
 # ---------------------------------------------------------------- fetch
 
@@ -156,67 +149,6 @@ def cmd_list():
         p = plan(it)
         print(f"{it['code']}  {time.strftime('%Y-%m-%d', time.gmtime(it['taken_at'] or 0))}  {k:12} imgs={len(it['images'])}  {p['name'] if k == 'product' else it['caption'][:70].replace(chr(10), ' / ')}")
 
-# ---------------------------------------------------------------- Sanity
-
-def token():
-    """A Sanity token that may create documents: env SANITY_API_WRITE_TOKEN / SANITY_AUTH_TOKEN, else .env.local (vercel env pull)."""
-    for k in ("SANITY_API_WRITE_TOKEN", "SANITY_AUTH_TOKEN"):
-        if os.environ.get(k):
-            return os.environ[k]
-    env = HERE.parent.parent / ".env.local"
-    for line in env.read_text().splitlines() if env.exists() else []:
-        k, _, v = line.partition("=")
-        if k.strip() == "SANITY_API_WRITE_TOKEN":
-            return json.loads(v) if v.startswith('"') else v
-    sys.exit("No Sanity write token: run `vercel env pull .env.local` or set SANITY_API_WRITE_TOKEN.")
-
-def sanity(method, path, body=None, raw=None, ctype="application/json"):
-    tok = token()
-    url = f"https://{PROJECT}.api.sanity.io/{API}/{path}"
-    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
-    req = urllib.request.Request(url, data=data, method=method, headers={"Authorization": f"Bearer {tok}", "Content-Type": ctype})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())
-
-def query(q, params=None):
-    from urllib.parse import urlencode
-    qs = {"query": q, "perspective": "raw"}
-    for k, v in (params or {}).items():
-        qs[f"${k}"] = json.dumps(v)
-    return sanity("GET", f"data/query/{DATASET}?{urlencode(qs)}")["result"]
-
-def upload(url, name):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    blob = urllib.request.urlopen(req, timeout=120).read()
-    time.sleep(1)
-    return sanity("POST", f"assets/images/{DATASET}?filename={name}", raw=blob, ctype="image/jpeg")["document"]["_id"]
-
-def cmd_import(codes):
-    done = set(query('*[_type == "product" && defined(igCode)].igCode'))
-    nos = [int(n) for n in query('*[_type == "product" && isPlaceholder != true && defined(no)].no') if str(n).isdigit()]
-    nxt = max(nos, default=0) + 1   # new posts continue the numbering (oldest product first on a fresh import)
-    todo = [it for it in items() if (it["code"] in codes if codes else classify(it) == "product")]
-    for it in todo:
-        if it["code"] in done:
-            print("skip (already imported)", it["code"]); continue
-        p = plan(it)
-        imgs = [i for i in it["images"] if not i["video"]]
-        if not imgs:
-            print("skip (no still images)", it["code"]); continue
-        refs = [upload(i["url"], f"ig-{it['code']}-{n + 1}.jpg") for n, i in enumerate(imgs)]
-        img = lambda r: {"_type": "image", "asset": {"_type": "reference", "_ref": r}}
-        slug = slugify(p["name"]) or it["code"].lower()
-        doc = {
-            "_id": f"drafts.product-ig-{it['code']}", "_type": "product",
-            "no": f"{nxt:03d}", "name": p["name"], "slug": {"_type": "slug", "current": slug},
-            "sold": p["sold"], "showOnSite": bool(picks().get(it["code"], {}).get("show")), "description": {"en": p["description"], "id": ""},
-            "image": img(refs[0]), "gallery": [{"_key": f"g{n}", **img(r)} for n, r in enumerate(refs)],
-            "tone": "", "isPlaceholder": False, "igUrl": it["url"], "igCode": it["code"],
-        }
-        sanity("POST", f"data/mutate/{DATASET}", {"mutations": [{"createIfNotExists": doc}]})
-        print(f"draft #{nxt:03d} {p['name']}  ({len(refs)} images)  {it['url']}")
-        nxt += 1
-
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
-    {"fetch": lambda: fetch(), "list": lambda: cmd_list(), "import": lambda: cmd_import(sys.argv[2:])}[cmd]()
+    {"fetch": fetch, "list": cmd_list}[cmd]()
